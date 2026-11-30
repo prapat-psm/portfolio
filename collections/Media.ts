@@ -7,11 +7,10 @@ export const Media: CollectionConfig = {
   slug: 'media',
   upload: true,
   hooks: {
-    ...revalidateCollection([CACHE_TAGS.projects, CACHE_TAGS.profile]),
+    ...revalidateCollection([CACHE_TAGS.projects]),
     beforeDelete: [
       preventDeleteIfReferenced([
         { collection: 'projects', field: 'featuredImage', label: 'project(s) as cover image' },
-        { global: 'profile', field: 'resume', label: 'Profile as resume' },
       ]),
     ],
   },

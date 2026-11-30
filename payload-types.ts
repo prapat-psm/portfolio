@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     media: Media;
+    resumes: Resume;
     projects: Project;
     skills: Skill;
     stacks: Stack;
@@ -87,6 +88,7 @@ export interface Config {
   };
   collectionsSelect: {
     media: MediaSelect<false> | MediaSelect<true>;
+    resumes: ResumesSelect<false> | ResumesSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     skills: SkillsSelect<false> | SkillsSelect<true>;
     stacks: StacksSelect<false> | StacksSelect<true>;
@@ -142,6 +144,27 @@ export interface UserAuthOperations {
 export interface Media {
   id: number;
   alt: string;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * ไฟล์ Resume (PDF) แล้วเลือกใช้ที่ Globals → Profile
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resumes".
+ */
+export interface Resume {
+  id: number;
   _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -352,6 +375,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'resumes';
+        value: number | Resume;
+      } | null)
+    | ({
         relationTo: 'projects';
         value: number | Project;
       } | null)
@@ -419,6 +446,24 @@ export interface PayloadMigration {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "resumes_select".
+ */
+export interface ResumesSelect<T extends boolean = true> {
   _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -564,9 +609,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Profile {
   id: number;
   /**
-   * ไฟล์ Resume ที่ปุ่ม Download บนหน้าแรกจะลิงก์ไป
+   * ไฟล์ Resume (PDF) ที่ปุ่ม Download บนหน้าแรกจะลิงก์ไป อัปโหลดใหม่ได้จากช่องนี้
    */
-  resume?: (number | null) | Media;
+  resume?: (number | null) | Resume;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
