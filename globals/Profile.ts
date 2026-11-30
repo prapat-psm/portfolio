@@ -15,10 +15,10 @@ export const Profile: GlobalConfig = {
     {
       name: "resume",
       type: "upload",
-      relationTo: "media",
+      relationTo: "resumes",
       label: "Resume (PDF)",
       admin: {
-        description: "ไฟล์ Resume ที่ปุ่ม Download บนหน้าแรกจะลิงก์ไป",
+        description: "ไฟล์ Resume (PDF) ที่ปุ่ม Download บนหน้าแรกจะลิงก์ไป อัปโหลดใหม่ได้จากช่องนี้",
       },
     },
   ],
