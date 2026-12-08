@@ -4,6 +4,7 @@ import { motion, type Variants } from "motion/react";
 import { Button } from "@/components/Button";
 import { usePreload } from "@/components/Preload/PreloadProvider";
 import { Download } from "../Icons/Download";
+import type { HeroContent } from "@/libs/profile";
 import type { ResumeLink } from "@/libs/resume";
 
 const containerVariants: Variants = {
@@ -27,10 +28,11 @@ const itemVariants: Variants = {
 };
 
 type InformationProps = {
+  hero: HeroContent;
   resume: ResumeLink;
 };
 
-const Information = ({ resume }: InformationProps) => {
+const Information = ({ hero, resume }: InformationProps) => {
   const { isPreloadFinished } = usePreload();
 
   return (
@@ -43,10 +45,18 @@ const Information = ({ resume }: InformationProps) => {
         <motion.div
           variants={itemVariants}
           className="flex flex-wrap items-center gap-2">
-          <p className="flex items-center gap-2 pixel-tag bg-surface-variant">
-            <span className="size-2 animate-pulse bg-green-500" />
+          <p
+            className="flex items-center gap-2 pixel-tag bg-surface-variant"
+            data-open-to-work={hero.openToWork}>
+            {hero.openToWork && (
+              <span
+                className="size-2 animate-pulse bg-green-500"
+                aria-label="Open to work"
+                role="img"
+              />
+            )}
             <span className="text-sm pb-0.5 text-primary font-bold">
-              Senior frontend developer
+              {hero.badge}
             </span>
           </p>
         </motion.div>
@@ -55,17 +65,39 @@ const Information = ({ resume }: InformationProps) => {
           variants={itemVariants}
           className="text-3xl md:text-4xl font-semibold text-on-background font-press-start-2p flex gap-x-4 uppercase pt-2">
           <span>I&apos;m</span>
-          <span className="text-gradient tracking-widest">Prapat</span>
+          <span className="text-gradient tracking-widest">{hero.name}</span>
         </motion.h1>
 
         <motion.p
           variants={itemVariants}
-          className="text-lg text-on-surface-variant">
-          Senior Frontend Expert specializing in high-performance digital
-          experiences. Engineering precision-grade interfaces with Next.js,
-          Framer Motion, and scalable architecture. Over a decade of frontend
-          leadership.
+          className="text-lg text-on-surface-variant whitespace-pre-line">
+          {hero.description}
         </motion.p>
+
+        <motion.ul
+          variants={itemVariants}
+          aria-label="Tech highlights"
+          className="flex flex-wrap gap-3 p-0.5">
+          {hero.stack.map((tech) => (
+            <li key={tech} className="pixel-tag text-on-surface-variant">
+              {tech}
+            </li>
+          ))}
+        </motion.ul>
+
+        {hero.stats.length > 0 && (
+          <motion.dl
+            variants={itemVariants}
+            data-testid="hero-stats"
+            className="flex flex-wrap gap-x-8 gap-y-4 pt-2">
+            {hero.stats.map((stat) => (
+              <div key={`${stat.value}-${stat.label}`} className="flex flex-col-reverse gap-2">
+                <dt className="text-xs uppercase text-on-surface-variant">{stat.label}</dt>
+                <dd className="text-xl font-press-start-2p text-primary">{stat.value}</dd>
+              </div>
+            ))}
+          </motion.dl>
+        )}
       </div>
 
       <motion.div

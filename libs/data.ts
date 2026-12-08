@@ -67,11 +67,25 @@ export const getWorkExperiences = unstable_cache(
   { tags: [CACHE_TAGS.workExperiences] },
 );
 
-export const getResume = unstable_cache(
+const getCachedProfile = unstable_cache(
   async () => {
     const payload = await getPayload({ config });
-    return payload.findGlobal({ slug: "resume", ...RELATION_QUERY });
+    return payload.findGlobal({ slug: "profile", ...RELATION_QUERY });
   },
-  ["resume"],
-  { tags: [CACHE_TAGS.resume] },
+  ["profile"],
+  { tags: [CACHE_TAGS.profile] },
 );
+
+/**
+ * The Profile global, or null if it can't be read. Vercel previews use the production DB
+ * without running migrations, so a new column may not exist yet: the hero then shows its
+ * defaults instead of failing the build. Errors are not cached, so the next request retries.
+ */
+export const getProfile = async () => {
+  try {
+    return await getCachedProfile();
+  } catch (err) {
+    console.error("Could not read the Profile global, using hero defaults:", err);
+    return null;
+  }
+};

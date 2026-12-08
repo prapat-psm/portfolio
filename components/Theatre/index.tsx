@@ -1,10 +1,11 @@
-import { getResume } from "@/libs/data";
+import { getProfile } from "@/libs/data";
+import { getHeroContent } from "@/libs/profile";
 import { getResumeLink, type ResumeLink } from "@/libs/resume";
 import { Information } from "./Information";
 import { Portrait } from "./Portrait";
 import { HeroBackground } from "./HeroBackground";
 
-// Used until a PDF is uploaded in Payload (Globals → Resume).
+// Used until a PDF is uploaded in Payload (Globals → Profile → Resume).
 // This signed URL expires on 2027-06-29.
 const FALLBACK_RESUME: ResumeLink = {
   url: "https://wbcylprqunqsmppnlprf.supabase.co/storage/v1/object/sign/resume/Resume%20Prapat%20Prapatsornmanu.pdf?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9mZTc2YmY2Yy1iZTlmLTQxNzItODM5OS0yZWM2ZmZlMWFjNzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJyZXN1bWUvUmVzdW1lIFByYXBhdCBQcmFwYXRzb3JubWFudS5wZGYiLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzgyNzI0NjMzLCJleHAiOjE4MTQyNjA2MzN9.UcXuZ-LSc2s59f5Syu681xGJIoIERYBZ4dtxVZJrv0c",
@@ -13,7 +14,9 @@ const FALLBACK_RESUME: ResumeLink = {
 };
 
 const Theatre = async () => {
-  const resume = getResumeLink(await getResume()) ?? FALLBACK_RESUME;
+  const profile = await getProfile();
+  const hero = getHeroContent(profile);
+  const resume = (profile && getResumeLink(profile)) ?? FALLBACK_RESUME;
 
   return (
     <section
@@ -28,7 +31,7 @@ const Theatre = async () => {
             <Portrait />
           </div>
           <div className="col-span-6 lg:col-span-7">
-            <Information resume={resume} />
+            <Information hero={hero} resume={resume} />
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-/** Shape of the Resume global as read with `RELATION_QUERY` (file populated). */
+/** Resume part of the Profile global as read with `RELATION_QUERY` (file populated). */
 type ResumeGlobal = {
   file?:
     | number
