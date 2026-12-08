@@ -1,19 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  PATTERNS,
-  CellPhase,
-  buildDelays,
-  cellPhase,
-  gridFor,
-  pickPattern,
-  shouldTransition,
-} from "./pixel-transition";
-
-/** Deterministic RNG so tests don't flake. */
-const seeded = (seed = 1) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return (seed - 1) / 2147483646;
-};
+import { CellPhase, irisDelays, cellPhase, gridFor, shouldTransition } from "./pixel-transition";
 
 const grid = { cols: 7, rows: 5 };
 const click = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
@@ -24,9 +10,12 @@ describe("gridFor", () => {
   });
 });
 
-describe("buildDelays", () => {
-  it.each(PATTERNS)("%s gives every cell a delay in 0..1", (pattern) => {
-    const delays = buildDelays(pattern, grid, seeded());
+describe("irisDelays", () => {
+  const center = 2 * 7 + 3;
+  const corner = 0;
+
+  it.each(["cover", "reveal"] as const)("%s gives every cell a delay in 0..1", (mode) => {
+    const delays = irisDelays(grid, mode);
     expect(delays).toHaveLength(35);
     for (const d of delays) {
       expect(d).toBeGreaterThanOrEqual(0);
@@ -34,24 +23,32 @@ describe("buildDelays", () => {
     }
   });
 
-  it("dissolve and spiral visit each cell exactly once", () => {
-    for (const pattern of ["dissolve", "spiral"] as const) {
-      const sorted = [...buildDelays(pattern, grid, seeded())].sort((a, b) => a - b);
-      sorted.forEach((d, i) => expect(d).toBeCloseTo(i / 34));
-    }
+  it("iris in (cover) closes the circle from the corners to the center", () => {
+    const delays = irisDelays(grid, "cover");
+    expect(delays[corner]).toBe(0);
+    expect(delays[center]).toBe(1);
   });
 
-  it("spiral starts in the top-left corner and ends on the middle row", () => {
-    const delays = buildDelays("spiral", grid, seeded());
-    expect(delays[0]).toBe(0);
-    expect(delays[2 * 7 + 3]).toBeGreaterThan(0.9);
-    expect(delays[2 * 7 + 4]).toBe(1);
+  it("iris out (reveal) opens the circle from the center to the corners", () => {
+    const delays = irisDelays(grid, "reveal");
+    expect(delays[center]).toBe(0);
+    expect(delays[corner]).toBe(1);
   });
 
-  it("iris closes from the corners to the center", () => {
-    const delays = buildDelays("iris", grid, seeded());
-    expect(delays[0]).toBe(0);
-    expect(delays[2 * 7 + 3]).toBe(1);
+  it("is the same every time (no random pattern)", () => {
+    expect(irisDelays(grid, "cover")).toEqual(irisDelays(grid, "cover"));
+    expect(irisDelays(grid, "reveal")).toEqual(irisDelays(grid, "reveal"));
+  });
+
+  it("cells at the same distance from the center change together (a circle)", () => {
+    const delays = irisDelays(grid, "cover");
+    // Mirror cells around the center
+    expect(delays[0]).toBeCloseTo(delays[34]);
+    expect(delays[1 * 7 + 2]).toBeCloseTo(delays[3 * 7 + 4]);
+  });
+
+  it("works on a 1x1 grid", () => {
+    expect([...irisDelays({ cols: 1, rows: 1 }, "reveal")]).toEqual([0]);
   });
 });
 
@@ -71,18 +68,6 @@ describe("cellPhase", () => {
   it("every cell is done at progress 1, even the last one", () => {
     expect(cellPhase(1, 1, "cover")).toBe(CellPhase.Filled);
     expect(cellPhase(1, 1, "reveal")).toBe(CellPhase.Empty);
-  });
-});
-
-describe("pickPattern", () => {
-  it("never repeats the previous pattern", () => {
-    const rng = seeded(7);
-    let prev = pickPattern(rng);
-    for (let i = 0; i < 50; i++) {
-      const next = pickPattern(rng, prev);
-      expect(next).not.toBe(prev);
-      prev = next;
-    }
   });
 });
 

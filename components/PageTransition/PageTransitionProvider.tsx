@@ -14,23 +14,22 @@ import {
   CellPhase,
   TRANSITION_COLORS,
   TRANSITION_MS,
-  buildDelays,
   cellPhase,
   gridFor,
-  pickPattern,
+  irisDelays,
   type Grid,
-  type PatternName,
   type TransitionMode,
 } from "@/libs/pixel-transition";
+import { runTransition } from "@/libs/page-transition-flow";
 
 type PageTransitionContextType = {
-  /** Cover the screen with pixels, navigate, then reveal the new page. */
+  /** Iris in over the page, navigate, then iris out over the new page. */
   navigate: (href: string) => void;
 };
 
 const PageTransitionContext = createContext<PageTransitionContextType | undefined>(undefined);
 
-/** If the new page never commits (error, offline), reveal anyway after this long. */
+/** If the new page never commits (slow, offline), reveal anyway after this long. */
 const NAVIGATION_TIMEOUT_MS = 6000;
 
 const prefersReducedMotion = () =>
@@ -41,7 +40,6 @@ export const PageTransitionProvider = ({ children }: { children: ReactNode }) =>
   const pathname = usePathname();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isBusy = useRef(false);
-  const lastPattern = useRef<PatternName | undefined>(undefined);
   /** Resolves when the pathname changes after router.push. */
   const onArrive = useRef<(() => void) | null>(null);
 
@@ -61,9 +59,7 @@ export const PageTransitionProvider = ({ children }: { children: ReactNode }) =>
     canvas.style.display = "block";
 
     const grid: Grid = gridFor(canvas.width, canvas.height);
-    const pattern = pickPattern(Math.random, lastPattern.current);
-    lastPattern.current = pattern;
-    const delays = buildDelays(pattern, grid, Math.random);
+    const delays = irisDelays(grid, mode);
     const { fill, edges } = TRANSITION_COLORS;
 
     return new Promise<void>((resolve) => {
@@ -111,17 +107,29 @@ export const PageTransitionProvider = ({ children }: { children: ReactNode }) =>
       }
 
       isBusy.current = true;
-      router.prefetch(href);
+      try {
+        router.prefetch(href);
+      } catch {
+        // Prefetch is only a speed-up
+      }
 
-      const arrived = new Promise<void>((resolve) => {
-        onArrive.current = resolve;
-        setTimeout(resolve, NAVIGATION_TIMEOUT_MS);
-      });
+      await runTransition(
+        {
+          cover: () => play("cover"),
+          push: () => router.push(href),
+          waitForArrival: () =>
+            new Promise<void>((resolve) => {
+              onArrive.current = resolve;
+            }),
+          reveal: () => play("reveal"),
+          fallback: () => window.location.assign(href),
+        },
+        NAVIGATION_TIMEOUT_MS,
+      );
 
-      await play("cover");
-      router.push(href);
-      await arrived;
-      await play("reveal");
+      onArrive.current = null;
+      // Never leave the overlay up, even if an animation stopped half way
+      if (canvasRef.current) canvasRef.current.style.display = "none";
       isBusy.current = false;
     },
     [play, router],
