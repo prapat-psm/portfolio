@@ -63,5 +63,9 @@
   "overrides": {
     "undici": "^7.30.0",
     "dompurify": "^3.4.17"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "unrs-resolver": true
   }
 }
