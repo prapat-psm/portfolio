@@ -1,5 +1,6 @@
 import { getProfile } from "@/libs/data";
 import { getHeroContent } from "@/libs/profile";
+import { getFeaturedProject } from "@/libs/featured-project";
 import { getResumeLink, type ResumeLink } from "@/libs/resume";
 import { Information } from "./Information";
 import { Portrait } from "./Portrait";
@@ -16,6 +17,7 @@ const FALLBACK_RESUME: ResumeLink = {
 const Theatre = async () => {
   const profile = await getProfile();
   const hero = getHeroContent(profile);
+  const featured = getFeaturedProject(profile?.featuredProject);
   const resume = (profile && getResumeLink(profile)) ?? FALLBACK_RESUME;
 
   return (
@@ -31,7 +33,7 @@ const Theatre = async () => {
             <Portrait />
           </div>
           <div className="col-span-6 lg:col-span-7">
-            <Information hero={hero} resume={resume} />
+            <Information hero={hero} resume={resume} featured={featured} />
           </div>
         </div>
       </div>

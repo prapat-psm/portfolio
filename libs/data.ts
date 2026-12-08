@@ -19,10 +19,11 @@ export const RELATION_QUERY = {
     skills: { name: true },
     media: { url: true, alt: true, filename: true, width: true, height: true },
     resumes: { url: true, filename: true, updatedAt: true },
+    projects: { title: true, slug: true, shortDescription: true, layers: true },
   },
 } as const;
 
-export const getProjects = unstable_cache(
+const getCachedProjects = unstable_cache(
   async () => {
     const payload = await getPayload({ config });
     const { docs } = await payload.find({
@@ -36,6 +37,19 @@ export const getProjects = unstable_cache(
   ["projects"],
   { tags: [CACHE_TAGS.projects] },
 );
+
+/**
+ * All projects, or [] if they can't be read (e.g. a Vercel preview on the prod DB before a
+ * migration adds a column): the section then hides instead of failing the build. Not cached.
+ */
+export const getProjects = async () => {
+  try {
+    return await getCachedProjects();
+  } catch (err) {
+    console.error("Could not read projects, hiding the section:", err);
+    return [];
+  }
+};
 
 export const getStacks = unstable_cache(
   async () => {

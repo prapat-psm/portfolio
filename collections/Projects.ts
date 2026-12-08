@@ -1,6 +1,7 @@
 import { CACHE_TAGS } from "@/libs/cache-tags";
 import { revalidateCollection } from "@/libs/revalidate";
 import { validateHttpUrl } from "@/libs/validators";
+import { LAYER_LABELS, PROJECT_LAYERS } from "@/libs/project-layers";
 import { CollectionConfig, FieldHook } from "payload";
 
 const format = (val: string): string =>
@@ -97,6 +98,17 @@ export const Projects: CollectionConfig = {
           validate: validateHttpUrl,
         },
       ],
+    },
+    {
+      name: "layers",
+      type: "select",
+      hasMany: true,
+      label: "Stack layers",
+      options: PROJECT_LAYERS.map((value) => ({ value, label: LAYER_LABELS[value] })),
+      admin: {
+        position: "sidebar",
+        description: "ส่วนของ stack ที่ทำในโปรเจคนี้ (Frontend + Backend/Database = Full stack)",
+      },
     },
     {
       name: "role",

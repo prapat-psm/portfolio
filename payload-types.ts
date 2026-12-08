@@ -204,6 +204,10 @@ export interface Project {
     websiteUrl?: string | null;
   };
   /**
+   * ส่วนของ stack ที่ทำในโปรเจคนี้ (Frontend + Backend/Database = Full stack)
+   */
+  layers?: ('frontend' | 'backend' | 'database' | 'infra' | 'testing')[] | null;
+  /**
    * บทบาทของคุณในโปรเจคนี้ (เช่น Lead Frontend Developer)
    */
   role?: string | null;
@@ -491,6 +495,7 @@ export interface ProjectsSelect<T extends boolean = true> {
     | {
         websiteUrl?: T;
       };
+  layers?: T;
   role?: T;
   completionDate?: T;
   updatedAt?: T;
@@ -614,10 +619,25 @@ export interface Profile {
   badge?: string | null;
   openToWork?: boolean | null;
   /**
+   * ข้อความสั้นข้าง badge เช่น Open to full stack roles · Remote / Bangkok ถ้าว่างจะไม่แสดง
+   */
+  availabilityNote?: string | null;
+  /**
    * แสดงหลัง I'm
    */
   name?: string | null;
   description?: string | null;
+  /**
+   * ปุ่มข้าง View Projects ถ้าว่างจะเป็น Contact → /contact
+   */
+  cta?: {
+    label?: string | null;
+    href?: string | null;
+  };
+  /**
+   * การ์ดโปรเจคเด่นบน Hero ควรเลือกโปรเจคที่มีทั้ง frontend และ backend
+   */
+  featuredProject?: (number | null) | Project;
   /**
    * ชิปใต้ description ใส่ให้ครบทั้ง frontend, backend, database, infra
    */
@@ -638,6 +658,16 @@ export interface Profile {
       }[]
     | null;
   /**
+   * แสดงบน Hero, footer และใน SEO (sameAs)
+   */
+  socials?:
+    | {
+        platform: 'github' | 'linkedin' | 'email' | 'x' | 'website';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * อัปโหลดได้ 1 ไฟล์ ไฟล์ใหม่จะแทนที่ไฟล์เดิม และปุ่ม Resume บนหน้าแรกจะดาวน์โหลดไฟล์นี้
    */
   file?: (number | null) | Resume;
@@ -651,8 +681,16 @@ export interface Profile {
 export interface ProfileSelect<T extends boolean = true> {
   badge?: T;
   openToWork?: T;
+  availabilityNote?: T;
   name?: T;
   description?: T;
+  cta?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  featuredProject?: T;
   stack?:
     | T
     | {
@@ -664,6 +702,13 @@ export interface ProfileSelect<T extends boolean = true> {
     | {
         value?: T;
         label?: T;
+        id?: T;
+      };
+  socials?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
         id?: T;
       };
   file?: T;
