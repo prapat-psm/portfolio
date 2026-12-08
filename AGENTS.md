@@ -22,7 +22,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Instruction Rules
 
 1. Always use 8-bit color palettes (e.g., #000000, #FFFFFF, #6063ee, #c180ff).
-2. Use 'Press Start 2P' or 'Pixelify Sans' fonts from Google Fonts.
+2. Fonts (Google Fonts via `next/font` in `libs/fonts.ts`): 'Press Start 2P' for display titles, 'Silkscreen' for headings, labels, tags, buttons and nav, 'Chakra Petch' (`font-body`, the default) for paragraphs and other long text.
 3. Every component must have a crisp, non-anti-aliased border (pixel border).
 4. Logic first: Write clean TypeScript types before implementation.
 5. Use 'use client' directive for only client action or interaction.
