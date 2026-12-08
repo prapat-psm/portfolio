@@ -1,7 +1,6 @@
 import { Brand } from "./Brand";
 import { Navigation } from "./Navigation";
 import { MobileNav } from "./MobileNav";
-import { FontToggle } from "./FontToggle";
 
 const Header = () => {
   return (
@@ -10,12 +9,14 @@ const Header = () => {
         <div className="absolute top-[calc(50%-0.25rem)] left-[calc(50%-0.25rem)] -translate-x-1/2 -translate-y-1/2">
           <Brand />
         </div>
-        <FontToggle />
-        <div className="ml-auto xl:hidden">
+        <div className="ml-auto">
           <MobileNav />
         </div>
-        <div className="ml-auto max-xl:hidden">
-          <Navigation />
+        <div className="max-xl:hidden flex items-center justify-between w-full">
+          <div className="shrink-0"></div>
+          <div className="shrink-0">
+            <Navigation />
+          </div>
         </div>
       </div>
     </header>

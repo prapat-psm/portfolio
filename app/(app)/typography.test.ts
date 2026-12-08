@@ -29,9 +29,3 @@ describe("typography tokens", () => {
     expect(css).not.toContain("pixelify");
   });
 });
-
-describe("font toggle", () => {
-  it("switches body text to the pixel font when <html data-font='pixel'>", () => {
-    expect(ruleBody('html[data-font="pixel"] body')).toContain("font-silkscreen");
-  });
-});
