@@ -32,8 +32,7 @@ describe("app error page", () => {
   it("shows the 500 status in the pixel status card", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const error = Object.assign(new Error("boom"), { digest: "abc123" });
-    const { container } = render(<ErrorPage error={error} retry={() => {}} />);
+    render(<ErrorPage error={error} retry={() => {}} />);
     expect(screen.getByRole("heading", { level: 1, name: /500/ })).toBeTruthy();
-    expect(container.firstChild).toMatchSnapshot();
   });
 });

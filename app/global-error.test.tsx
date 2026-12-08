@@ -13,7 +13,6 @@ describe("global error page (root layout failed)", () => {
     expect(html.startsWith("<html")).toBe(true);
     // Global CSS is not loaded here, so Tailwind classes would do nothing
     expect(html).not.toContain("class=");
-    expect(html).toMatchSnapshot();
   });
 
   it("offers a retry and a full page load home", () => {

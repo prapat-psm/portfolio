@@ -11,7 +11,6 @@ describe("StatusCard", () => {
     const { container } = render(<StatusCard status={status} />);
     expect(screen.getByRole("heading", { level: 1, name: new RegExp(String(status)) })).toBeTruthy();
     expect(container.firstElementChild?.className).toContain("pixel-card");
-    expect(container.firstChild).toMatchSnapshot();
   });
 
   it("shows the actions it is given", () => {

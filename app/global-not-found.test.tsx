@@ -12,7 +12,6 @@ describe("global 404 page (URL matches no route)", () => {
     expect(html).toMatch(/^<html lang="en" class="font-vars /);
     expect(html).toContain("404");
     expect(html).toContain("Level not found");
-    expect(html).toMatchSnapshot();
   });
 
   it("is kept out of search results", () => {

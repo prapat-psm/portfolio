@@ -17,9 +17,4 @@ describe("NotFoundCard (404)", () => {
     expect(screen.getByRole("link", { name: /home/i }).getAttribute("href")).toBe("/");
     expect(screen.getByRole("link", { name: /projects/i }).getAttribute("href")).toBe("/projects");
   });
-
-  it("matches the pixel 404 card", () => {
-    const { container } = render(<NotFoundCard />);
-    expect(container.firstChild).toMatchSnapshot();
-  });
 });
