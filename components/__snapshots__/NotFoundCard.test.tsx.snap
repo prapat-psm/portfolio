@@ -1,0 +1,43 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`NotFoundCard (404) > matches the pixel 404 card 1`] = `
+<div
+  class="pixel-card p-8 max-w-lg w-full flex flex-col items-center gap-6 text-center"
+>
+  <h1
+    class="flex flex-col items-center gap-4 font-press-start-2p"
+  >
+    <span
+      class="text-4xl text-secondary"
+    >
+      404
+    </span>
+    <span
+      class="text-sm uppercase text-primary"
+    >
+      Level not found
+    </span>
+  </h1>
+  <p
+    class="text-on-surface-variant"
+  >
+    This page doesn't exist or has moved. Head back to the start.
+  </p>
+  <div
+    class="flex flex-wrap justify-center gap-5"
+  >
+    <a
+      class="btn-pixel"
+      href="/"
+    >
+      Home
+    </a>
+    <a
+      class="btn-pixel btn-pixel--outline"
+      href="/projects"
+    >
+      Projects
+    </a>
+  </div>
+</div>
+`;

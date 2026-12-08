@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { StatusCard } from "@/components/StatusCard";
 
 type ErrorPageProps = {
   error: Error & { digest?: string };
@@ -18,23 +19,21 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
   return (
     <section className="c-section flex-1 flex items-center justify-center">
       <div className="c-container flex justify-center">
-        <div role="alert" className="pixel-card p-8 max-w-lg w-full flex flex-col items-center gap-6 text-center">
-          <h1 className="font-press-start-2p text-2xl text-secondary uppercase">Game over</h1>
-          <p className="text-on-surface-variant">
-            This page failed to load. Press retry to try again.
-          </p>
-          {error.digest && (
-            <p className="text-xs text-outline font-mono">Error ID: {error.digest}</p>
-          )}
-          <div className="flex flex-wrap justify-center gap-5">
-            <button type="button" onClick={() => retry()} className="btn-pixel">
-              Retry
-            </button>
-            <Link href="/" className="btn-pixel btn-pixel--outline">
-              Home
-            </Link>
-          </div>
-        </div>
+        <StatusCard
+          status={500}
+          role="alert"
+          actions={
+            <>
+              <button type="button" onClick={() => retry()} className="btn-pixel">
+                Retry
+              </button>
+              <Link href="/" className="btn-pixel btn-pixel--outline">
+                Home
+              </Link>
+            </>
+          }>
+          {error.digest && <p className="text-xs text-outline font-mono">Error ID: {error.digest}</p>}
+        </StatusCard>
       </div>
     </section>
   );

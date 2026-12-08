@@ -1,0 +1,131 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`StatusCard > renders the 401 page in the pixel theme 1`] = `
+<div
+  class="pixel-card p-8 max-w-lg w-full flex flex-col items-center gap-6 text-center"
+>
+  <h1
+    class="flex flex-col items-center gap-4 font-press-start-2p"
+  >
+    <span
+      class="text-4xl text-secondary"
+    >
+      401
+    </span>
+    <span
+      class="text-sm uppercase text-primary"
+    >
+      Insert coin
+    </span>
+  </h1>
+  <p
+    class="text-on-surface-variant"
+  >
+    You need to sign in to play this level.
+  </p>
+</div>
+`;
+
+exports[`StatusCard > renders the 403 page in the pixel theme 1`] = `
+<div
+  class="pixel-card p-8 max-w-lg w-full flex flex-col items-center gap-6 text-center"
+>
+  <h1
+    class="flex flex-col items-center gap-4 font-press-start-2p"
+  >
+    <span
+      class="text-4xl text-secondary"
+    >
+      403
+    </span>
+    <span
+      class="text-sm uppercase text-primary"
+    >
+      Access denied
+    </span>
+  </h1>
+  <p
+    class="text-on-surface-variant"
+  >
+    This level is locked. You don't have access to it.
+  </p>
+</div>
+`;
+
+exports[`StatusCard > renders the 404 page in the pixel theme 1`] = `
+<div
+  class="pixel-card p-8 max-w-lg w-full flex flex-col items-center gap-6 text-center"
+>
+  <h1
+    class="flex flex-col items-center gap-4 font-press-start-2p"
+  >
+    <span
+      class="text-4xl text-secondary"
+    >
+      404
+    </span>
+    <span
+      class="text-sm uppercase text-primary"
+    >
+      Level not found
+    </span>
+  </h1>
+  <p
+    class="text-on-surface-variant"
+  >
+    This page doesn't exist or has moved. Head back to the start.
+  </p>
+</div>
+`;
+
+exports[`StatusCard > renders the 500 page in the pixel theme 1`] = `
+<div
+  class="pixel-card p-8 max-w-lg w-full flex flex-col items-center gap-6 text-center"
+>
+  <h1
+    class="flex flex-col items-center gap-4 font-press-start-2p"
+  >
+    <span
+      class="text-4xl text-secondary"
+    >
+      500
+    </span>
+    <span
+      class="text-sm uppercase text-primary"
+    >
+      Game over
+    </span>
+  </h1>
+  <p
+    class="text-on-surface-variant"
+  >
+    This page failed to load. Press retry to try again.
+  </p>
+</div>
+`;
+
+exports[`StatusCard > renders the 503 page in the pixel theme 1`] = `
+<div
+  class="pixel-card p-8 max-w-lg w-full flex flex-col items-center gap-6 text-center"
+>
+  <h1
+    class="flex flex-col items-center gap-4 font-press-start-2p"
+  >
+    <span
+      class="text-4xl text-secondary"
+    >
+      503
+    </span>
+    <span
+      class="text-sm uppercase text-primary"
+    >
+      Under maintenance
+    </span>
+  </h1>
+  <p
+    class="text-on-surface-variant"
+  >
+    The site is being upgraded. Please come back in a few minutes.
+  </p>
+</div>
+`;
