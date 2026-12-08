@@ -6,6 +6,8 @@ import { ProjectCard } from "./ProjectCard";
 import { ProjectDialog } from "./ProjectDialog";
 import { Plus } from "lucide-react";
 import { Project } from "@/payload-types";
+import { availableFilters, filterProjects, type LayerFilter as Filter } from "@/libs/project-layers";
+import { LayerFilter } from "./LayerFilter";
 
 interface ProjectListProps {
   initialProjects: Project[];
@@ -21,8 +23,16 @@ export const ProjectList = ({
   const [visible, setVisible] = useState(initialShowCount);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const projects = initialProjects;
+  const [filter, setFilter] = useState<Filter>("all");
+  const filters = availableFilters(initialProjects);
+
+  const projects = filterProjects(initialProjects, filter);
   const visibleProjects = projects.slice(0, visible);
+
+  const handleFilter = (next: Filter) => {
+    setFilter(next);
+    setVisible(initialShowCount);
+  };
 
   const handleLoadMore = () => {
     setVisible((prev) => prev + 3);
@@ -30,6 +40,9 @@ export const ProjectList = ({
 
   return (
     <div className="flex flex-col">
+      {filters.length > 2 && (
+        <LayerFilter filters={filters} value={filter} onChange={handleFilter} />
+      )}
       <motion.div
         layout
         className="py-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16"

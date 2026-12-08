@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Project } from "@/payload-types";
 import { motion } from "motion/react";
 import Image from "next/image";
+import { LAYER_LABELS } from "@/libs/project-layers";
 
 interface ProjectCardProps {
   project: Project;
@@ -70,6 +71,16 @@ export const ProjectCard = ({
         <h3 className="text-2xl group-hover:text-primary transition-colors font-semibold overflow-hidden">
           {project.title}
         </h3>
+
+        {!!project.layers?.length && (
+          <ul aria-label="Stack layers" className="flex flex-wrap gap-2 p-0.5">
+            {project.layers.map((layer) => (
+              <li key={layer} className="pixel-tag text-secondary">
+                {LAYER_LABELS[layer]}
+              </li>
+            ))}
+          </ul>
+        )}
 
         <p className="text-md text-on-surface-variant line-clamp-3">
           {project.shortDescription}
