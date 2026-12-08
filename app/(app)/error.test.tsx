@@ -28,4 +28,11 @@ describe("app error page", () => {
     render(<ErrorPage error={error} retry={() => {}} />);
     expect(screen.getByText(/abc123/)).toBeTruthy();
   });
+
+  it("shows the 500 status in the pixel status card", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = Object.assign(new Error("boom"), { digest: "abc123" });
+    render(<ErrorPage error={error} retry={() => {}} />);
+    expect(screen.getByRole("heading", { level: 1, name: /500/ })).toBeTruthy();
+  });
 });
