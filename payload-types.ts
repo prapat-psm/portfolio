@@ -104,10 +104,10 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
-    profile: Profile;
+    resume: Resume1;
   };
   globalsSelect: {
-    profile: ProfileSelect<false> | ProfileSelect<true>;
+    resume: ResumeSelect<false> | ResumeSelect<true>;
   };
   locale: null;
   widgets: {
@@ -158,8 +158,6 @@ export interface Media {
   focalY?: number | null;
 }
 /**
- * ไฟล์ Resume (PDF) แล้วเลือกใช้ที่ Globals → Profile
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "resumes".
  */
@@ -603,24 +601,23 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * อัปโหลด Resume (PDF) ได้ 1 ไฟล์ ไฟล์ใหม่จะแทนที่ไฟล์เดิม และปุ่ม Resume บนหน้าแรกจะดาวน์โหลดไฟล์นี้
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "profile".
+ * via the `definition` "resume".
  */
-export interface Profile {
+export interface Resume1 {
   id: number;
-  /**
-   * ไฟล์ Resume (PDF) ที่ปุ่ม Download บนหน้าแรกจะลิงก์ไป อัปโหลดใหม่ได้จากช่องนี้
-   */
-  resume?: (number | null) | Resume;
+  file: number | Resume;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "profile_select".
+ * via the `definition` "resume_select".
  */
-export interface ProfileSelect<T extends boolean = true> {
-  resume?: T;
+export interface ResumeSelect<T extends boolean = true> {
+  file?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

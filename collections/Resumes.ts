@@ -3,20 +3,24 @@ import { CACHE_TAGS } from "@/libs/cache-tags";
 import { revalidateCollection } from "@/libs/revalidate";
 import { preventDeleteIfReferenced } from "./hooks/preventDeleteIfReferenced";
 
-/** Resume PDFs. Stored in their own bucket (`S3_RESUME_BUCKET`, see payload.config.ts). */
+/**
+ * Storage for the Resume global's PDF (a Payload global can't hold a file itself).
+ * Hidden from the admin nav: upload through Globals → Resume, which keeps only one file.
+ * Files live in their own bucket (`S3_RESUME_BUCKET`, see payload.config.ts).
+ */
 export const Resumes: CollectionConfig = {
   slug: "resumes",
-  labels: { singular: "Resume", plural: "Resumes" },
+  labels: { singular: "Resume file", plural: "Resume files" },
   upload: {
     mimeTypes: ["application/pdf"],
   },
   admin: {
-    description: "ไฟล์ Resume (PDF) แล้วเลือกใช้ที่ Globals → Profile",
+    hidden: true,
   },
   hooks: {
-    ...revalidateCollection([CACHE_TAGS.profile]),
+    ...revalidateCollection([CACHE_TAGS.resume]),
     beforeDelete: [
-      preventDeleteIfReferenced([{ global: "profile", field: "resume", label: "Profile as resume" }]),
+      preventDeleteIfReferenced([{ global: "resume", field: "file", label: "the Resume global" }]),
     ],
   },
   access: {

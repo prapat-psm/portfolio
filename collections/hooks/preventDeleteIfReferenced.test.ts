@@ -4,7 +4,7 @@ import { preventDeleteIfReferenced } from "./preventDeleteIfReferenced";
 const run = (payload: { count?: unknown; findGlobal?: unknown }, id = 7) => {
   const hook = preventDeleteIfReferenced([
     { collection: "projects", field: "featuredImage", label: "project(s)" },
-    { global: "profile", field: "resume", label: "Profile" },
+    { global: "resume", field: "file", label: "Resume" },
   ]);
   const req = { payload } as never;
   return { req, result: hook({ id, req } as never) };
@@ -14,7 +14,7 @@ describe("preventDeleteIfReferenced", () => {
   it("allows delete when nothing points to the doc", async () => {
     const payload = {
       count: vi.fn().mockResolvedValue({ totalDocs: 0 }),
-      findGlobal: vi.fn().mockResolvedValue({ resume: null }),
+      findGlobal: vi.fn().mockResolvedValue({ file: null }),
     };
     const { req, result } = run(payload);
 
@@ -30,12 +30,12 @@ describe("preventDeleteIfReferenced", () => {
   it("blocks delete and lists every place that uses the doc", async () => {
     const payload = {
       count: vi.fn().mockResolvedValue({ totalDocs: 2 }),
-      findGlobal: vi.fn().mockResolvedValue({ resume: 7 }),
+      findGlobal: vi.fn().mockResolvedValue({ file: 7 }),
     };
 
     await expect(run(payload).result).rejects.toMatchObject({
       status: 409,
-      message: expect.stringContaining("2 project(s), Profile"),
+      message: expect.stringContaining("2 project(s), Resume"),
     });
   });
 });

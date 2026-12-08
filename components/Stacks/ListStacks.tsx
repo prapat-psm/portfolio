@@ -2,7 +2,6 @@
 
 import { motion } from "motion/react";
 import { Stack } from "@/payload-types";
-import { useHoverSfx } from "@/libs/use-hover-sfx";
 import {
   Bracket,
   Database,
@@ -14,7 +13,6 @@ import {
 } from "../Icons";
 
 const ListStacks = ({ stacks }: { stacks: Stack[] }) => {
-  const { onMouseEnter } = useHoverSfx();
   const mapIcon = (icon: string) => {
     switch (icon) {
       case "bracket":
@@ -45,7 +43,6 @@ const ListStacks = ({ stacks }: { stacks: Stack[] }) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: idx * 0.1 }}
-            onMouseEnter={onMouseEnter}
             className="col-auto pixel-card p-8 translate-y-0 hover:-translate-y-2 transition-all group flex flex-col h-full space-y-5">
             <div
               className={`size-12 flex items-center justify-center ${stack.color} group-hover:scale-110 transition-transform`}>

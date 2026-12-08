@@ -2,5 +2,5 @@ export const CACHE_TAGS = {
   projects: "projects",
   stacks: "stacks",
   workExperiences: "work-experiences",
-  profile: "profile",
+  resume: "resume",
 } as const;

@@ -7,11 +7,15 @@ describe("Resumes collection", () => {
     expect(Resumes.upload).toMatchObject({ mimeTypes: ["application/pdf"] });
   });
 
-  it("blocks deleting the resume the Profile still uses", () => {
+  it("is hidden from the admin nav (managed through the Resume global)", () => {
+    expect(Resumes.admin?.hidden).toBe(true);
+  });
+
+  it("blocks deleting the file the Resume global still uses", () => {
     expect(Resumes.hooks?.beforeDelete).toHaveLength(1);
   });
 
-  it("refreshes the cached profile after a change", () => {
+  it("refreshes the cached resume after a change", () => {
     expect(Resumes.hooks?.afterChange).toHaveLength(1);
     expect(Resumes.hooks?.afterDelete).toHaveLength(1);
   });
