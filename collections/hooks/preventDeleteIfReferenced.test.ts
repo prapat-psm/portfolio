@@ -4,7 +4,7 @@ import { preventDeleteIfReferenced } from "./preventDeleteIfReferenced";
 const run = (payload: { count?: unknown; findGlobal?: unknown }, id = 7) => {
   const hook = preventDeleteIfReferenced([
     { collection: "projects", field: "featuredImage", label: "project(s)" },
-    { global: "resume", field: "file", label: "Resume" },
+    { global: "profile", field: "file", label: "Profile" },
   ]);
   const req = { payload } as never;
   return { req, result: hook({ id, req } as never) };
@@ -35,7 +35,7 @@ describe("preventDeleteIfReferenced", () => {
 
     await expect(run(payload).result).rejects.toMatchObject({
       status: 409,
-      message: expect.stringContaining("2 project(s), Resume"),
+      message: expect.stringContaining("2 project(s), Profile"),
     });
   });
 });

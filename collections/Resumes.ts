@@ -5,7 +5,7 @@ import { preventDeleteIfReferenced } from "./hooks/preventDeleteIfReferenced";
 
 /**
  * Storage for the Resume global's PDF (a Payload global can't hold a file itself).
- * Hidden from the admin nav: upload through Globals → Resume, which keeps only one file.
+ * Hidden from the admin nav: upload through Globals → Profile (Resume tab), which keeps only one file.
  * Files live in their own bucket (`S3_RESUME_BUCKET`, see payload.config.ts).
  */
 export const Resumes: CollectionConfig = {
@@ -18,9 +18,9 @@ export const Resumes: CollectionConfig = {
     hidden: true,
   },
   hooks: {
-    ...revalidateCollection([CACHE_TAGS.resume]),
+    ...revalidateCollection([CACHE_TAGS.profile]),
     beforeDelete: [
-      preventDeleteIfReferenced([{ global: "resume", field: "file", label: "the Resume global" }]),
+      preventDeleteIfReferenced([{ global: "profile", field: "file", label: "the Profile global" }]),
     ],
   },
   access: {

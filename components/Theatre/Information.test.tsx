@@ -1,0 +1,46 @@
+import { describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { DEFAULT_HERO, type HeroContent } from "@/libs/profile";
+
+vi.mock("@/components/Preload/PreloadProvider", () => ({
+  usePreload: () => ({ isPreloadFinished: true }),
+}));
+
+vi.mock("@/components/Button", () => ({
+  Button: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+}));
+
+import { Information } from "./Information";
+
+const resume = { url: "/cv.pdf", filename: "cv.pdf", year: 2026 };
+const render = (hero: HeroContent) => renderToStaticMarkup(<Information hero={hero} resume={resume} />);
+
+describe("Information (home hero text)", () => {
+  it("renders badge, name, description and tech chips from the profile", () => {
+    const html = render({
+      ...DEFAULT_HERO,
+      badge: "Full stack developer",
+      name: "Prapat",
+      description: "Builds APIs and UIs.",
+      stack: ["Node.js", "PostgreSQL"],
+    });
+    expect(html).toContain("Full stack developer");
+    expect(html).toContain("Prapat");
+    expect(html).toContain("Builds APIs and UIs.");
+    expect(html).toContain("Node.js");
+    expect(html).toContain("PostgreSQL");
+  });
+
+  it("shows the green dot only when open to work", () => {
+    expect(render({ ...DEFAULT_HERO, openToWork: true })).toContain('data-open-to-work="true"');
+    expect(render({ ...DEFAULT_HERO, openToWork: false })).not.toContain('data-open-to-work="true"');
+  });
+
+  it("renders stats only when there are some", () => {
+    expect(render(DEFAULT_HERO)).not.toContain('data-testid="hero-stats"');
+    const html = render({ ...DEFAULT_HERO, stats: [{ value: "10+", label: "Years" }] });
+    expect(html).toContain('data-testid="hero-stats"');
+    expect(html).toContain("10+");
+    expect(html).toContain("Years");
+  });
+});

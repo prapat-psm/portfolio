@@ -104,10 +104,10 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
-    resume: Resume1;
+    profile: Profile;
   };
   globalsSelect: {
-    resume: ResumeSelect<false> | ResumeSelect<true>;
+    profile: ProfileSelect<false> | ProfileSelect<true>;
   };
   locale: null;
   widgets: {
@@ -601,22 +601,71 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * อัปโหลด Resume (PDF) ได้ 1 ไฟล์ ไฟล์ใหม่จะแทนที่ไฟล์เดิม และปุ่ม Resume บนหน้าแรกจะดาวน์โหลดไฟล์นี้
+ * ข้อมูลส่วน Hero บนหน้าแรก และไฟล์ Resume ช่องที่เว้นว่างจะใช้ข้อความเดิมของเว็บแทน
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resume".
+ * via the `definition` "profile".
  */
-export interface Resume1 {
+export interface Profile {
   id: number;
-  file: number | Resume;
+  /**
+   * เช่น Senior Full Stack Developer
+   */
+  badge?: string | null;
+  openToWork?: boolean | null;
+  /**
+   * แสดงหลัง I'm
+   */
+  name?: string | null;
+  description?: string | null;
+  /**
+   * ชิปใต้ description ใส่ให้ครบทั้ง frontend, backend, database, infra
+   */
+  stack?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * ตัวเลขเด่น เช่น 10+ / Years experience ถ้าว่างจะไม่แสดง
+   */
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * อัปโหลดได้ 1 ไฟล์ ไฟล์ใหม่จะแทนที่ไฟล์เดิม และปุ่ม Resume บนหน้าแรกจะดาวน์โหลดไฟล์นี้
+   */
+  file?: (number | null) | Resume;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "resume_select".
+ * via the `definition` "profile_select".
  */
-export interface ResumeSelect<T extends boolean = true> {
+export interface ProfileSelect<T extends boolean = true> {
+  badge?: T;
+  openToWork?: T;
+  name?: T;
+  description?: T;
+  stack?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
   file?: T;
   updatedAt?: T;
   createdAt?: T;
