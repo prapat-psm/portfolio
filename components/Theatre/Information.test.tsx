@@ -69,4 +69,16 @@ describe("Information (home hero text)", () => {
     expect(html).toContain('href="https://github.com/x"');
     expect(html).toContain("GitHub");
   });
+
+  it("shows the featured project card only when one is set", () => {
+    expect(render(DEFAULT_HERO)).not.toContain("Featured full stack project");
+    const html = renderToStaticMarkup(
+      <Information
+        hero={DEFAULT_HERO}
+        resume={resume}
+        featured={{ title: "Portfolio CMS", slug: "portfolio-cms", summary: null, layers: [] }}
+      />,
+    );
+    expect(html).toContain("Featured full stack project");
+  });
 });

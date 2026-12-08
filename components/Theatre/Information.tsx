@@ -7,6 +7,8 @@ import { Download } from "../Icons/Download";
 import { SmartLink } from "@/components/SmartLink";
 import { SocialLinks } from "@/components/SocialLinks";
 import type { HeroContent } from "@/libs/profile";
+import type { FeaturedProject as FeaturedProjectData } from "@/libs/featured-project";
+import { FeaturedProject } from "./FeaturedProject";
 import type { ResumeLink } from "@/libs/resume";
 
 const containerVariants: Variants = {
@@ -32,9 +34,10 @@ const itemVariants: Variants = {
 type InformationProps = {
   hero: HeroContent;
   resume: ResumeLink;
+  featured?: FeaturedProjectData | null;
 };
 
-const Information = ({ hero, resume }: InformationProps) => {
+const Information = ({ hero, resume, featured = null }: InformationProps) => {
   const { isPreloadFinished } = usePreload();
 
   return (
@@ -104,6 +107,12 @@ const Information = ({ hero, resume }: InformationProps) => {
           </motion.dl>
         )}
       </div>
+
+      {featured && (
+        <motion.div variants={itemVariants} className="p-1">
+          <FeaturedProject project={featured} />
+        </motion.div>
+      )}
 
       <motion.div
         variants={itemVariants}

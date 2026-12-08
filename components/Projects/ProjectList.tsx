@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectDialog } from "./ProjectDialog";
@@ -8,6 +8,9 @@ import { Plus } from "lucide-react";
 import { Project } from "@/payload-types";
 import { availableFilters, filterProjects, type LayerFilter as Filter } from "@/libs/project-layers";
 import { LayerFilter } from "./LayerFilter";
+
+const subscribeNever = () => () => {};
+const getOpenSlug = () => new URLSearchParams(window.location.search).get("open");
 
 interface ProjectListProps {
   initialProjects: Project[];
@@ -24,6 +27,14 @@ export const ProjectList = ({
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const [filter, setFilter] = useState<Filter>("all");
+
+  // `/projects?open=<slug>` (from the hero's featured card) opens that project's dialog.
+  // Read on the client only (server snapshot is null) so the page stays static.
+  const openSlug = useSyncExternalStore(subscribeNever, getOpenSlug, () => null);
+  const [linkDismissed, setLinkDismissed] = useState(false);
+  const linkedProject =
+    !linkDismissed && openSlug ? (initialProjects.find((p) => p.slug === openSlug) ?? null) : null;
+  const dialogProject = selectedProject ?? linkedProject;
   const filters = availableFilters(initialProjects);
 
   const projects = filterProjects(initialProjects, filter);
@@ -78,8 +89,12 @@ export const ProjectList = ({
 
       {/* Shared Dialog for all projects in this list */}
       <ProjectDialog
-        project={selectedProject}
-        onOpenChange={(open: boolean) => !open && setSelectedProject(null)}
+        project={dialogProject}
+        onOpenChange={(open: boolean) => {
+          if (open) return;
+          setSelectedProject(null);
+          setLinkDismissed(true);
+        }}
       />
     </div>
   );
