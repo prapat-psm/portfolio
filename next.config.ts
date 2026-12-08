@@ -14,6 +14,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    // Optimizing a cover means pulling a multi-MB original through Payload (~5s), so keep the
+    // result for 31 days instead of the 4 hour default. Payload gives a replaced file a new
+    // filename, so a new upload still gets a new URL.
+    minimumCacheTTL: 2678400,
+  },
   experimental: {
     // Two root layouts (site and Payload admin), so unmatched URLs need app/global-not-found.tsx
     globalNotFound: true,

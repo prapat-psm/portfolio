@@ -7,4 +7,9 @@ describe("next.config", () => {
     const { default: config } = await import("./next.config");
     expect(config.experimental?.globalNotFound).toBe(true);
   });
+
+  it("caches optimized images for 31 days (Payload media URLs change when a file is replaced)", async () => {
+    const { default: config } = await import("./next.config");
+    expect(config.images?.minimumCacheTTL).toBe(2678400);
+  });
 });
