@@ -4,6 +4,8 @@ import { motion, type Variants } from "motion/react";
 import { Button } from "@/components/Button";
 import { usePreload } from "@/components/Preload/PreloadProvider";
 import { Download } from "../Icons/Download";
+import { SmartLink } from "@/components/SmartLink";
+import { SocialLinks } from "@/components/SocialLinks";
 import type { HeroContent } from "@/libs/profile";
 import type { ResumeLink } from "@/libs/resume";
 
@@ -59,6 +61,9 @@ const Information = ({ hero, resume }: InformationProps) => {
               {hero.badge}
             </span>
           </p>
+          {hero.availabilityNote && (
+            <p className="text-xs text-on-surface-variant">{hero.availabilityNote}</p>
+          )}
         </motion.div>
 
         <motion.h1
@@ -106,9 +111,9 @@ const Information = ({ hero, resume }: InformationProps) => {
         <Button href="/projects" variants="primary-dim">
           View Projects
         </Button>
-        <Button href="/contact" variants="outline">
-          Contact
-        </Button>
+        <SmartLink href={hero.cta.href} className="btn-pixel btn-pixel--outline">
+          {hero.cta.label}
+        </SmartLink>
 
         {/* Plain <a>: next/link would prefetch the PDF. Payload serves the file from this
             origin, so `download` saves it instead of opening it. */}
@@ -121,6 +126,8 @@ const Information = ({ hero, resume }: InformationProps) => {
           <Download className="size-5" />
           <span>Resume (Updated {resume.year})</span>
         </a>
+
+        <SocialLinks socials={hero.socials} />
       </motion.div>
     </motion.div>
   );
