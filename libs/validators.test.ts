@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateHttpUrl } from "./validators";
+import { validateHttpUrl, validateLinkHref } from "./validators";
 
 describe("validateHttpUrl", () => {
   it.each([undefined, null, "", "https://prapat.dev", "http://localhost:3000/x"])(
@@ -13,6 +13,22 @@ describe("validateHttpUrl", () => {
     "rejects %j",
     (value) => {
       expect(validateHttpUrl(value)).toEqual(expect.any(String));
+    },
+  );
+});
+
+describe("validateLinkHref", () => {
+  it.each([undefined, null, "", "/contact", "/projects?open=x", "https://x.dev", "http://x.dev", "mailto:a@b.co"])(
+    "accepts %j",
+    (value) => {
+      expect(validateLinkHref(value)).toBe(true);
+    },
+  );
+
+  it.each(["javascript:alert(1)", "contact", "//evil.com", "data:text/html,hi", "mailto:"])(
+    "rejects %j",
+    (value) => {
+      expect(validateLinkHref(value)).toEqual(expect.any(String));
     },
   );
 });

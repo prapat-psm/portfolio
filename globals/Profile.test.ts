@@ -44,6 +44,14 @@ describe("Profile global", () => {
     expect(field("stats")).toMatchObject({ type: "array", maxRows: 4 });
   });
 
+  it("has the full stack showcase fields", () => {
+    expect(field("availabilityNote")).toMatchObject({ type: "text" });
+    expect(field("cta")).toMatchObject({ type: "group" });
+    expect(field("featuredProject")).toMatchObject({ type: "relationship", relationTo: "projects" });
+    expect(field("featuredProject")).not.toHaveProperty("hasMany", true);
+    expect(field("socials")).toMatchObject({ type: "array", maxRows: 5 });
+  });
+
   it("is readable by the public site", () => {
     expect(typeof Profile.access?.read).toBe("function");
   });

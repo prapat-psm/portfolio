@@ -1,3 +1,15 @@
+export const SOCIAL_PLATFORMS = ["github", "linkedin", "email", "x", "website"] as const;
+
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+
+export const SOCIAL_LABELS: Record<SocialPlatform, string> = {
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  email: "Email",
+  x: "X",
+  website: "Website",
+};
+
 export type HeroStat = { value: string; label: string };
 
 export type HeroContent = {

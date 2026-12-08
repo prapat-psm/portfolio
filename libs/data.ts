@@ -19,6 +19,7 @@ export const RELATION_QUERY = {
     skills: { name: true },
     media: { url: true, alt: true, filename: true, width: true, height: true },
     resumes: { url: true, filename: true, updatedAt: true },
+    projects: { title: true, slug: true, shortDescription: true, layers: true },
   },
 } as const;
 
