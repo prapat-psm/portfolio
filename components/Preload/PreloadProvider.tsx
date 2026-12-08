@@ -4,7 +4,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useState,
   type ReactNode,
 } from "react";
@@ -22,31 +21,6 @@ export const PreloadProvider = ({ children }: { children: ReactNode }) => {
 
   // Stable identity: Preload's effect depends on it, so a new function per render would restart the intro
   const setPreloadFinished = useCallback(() => setIsPreloadFinished(true), []);
-
-  // Audio Unlocking Logic
-  useEffect(() => {
-    const unlockAudio = () => {
-      const audio = new Audio();
-      audio.muted = true;
-      audio.play().then(() => {
-        audio.pause();
-        // Once unlocked, remove listeners
-        window.removeEventListener("click", unlockAudio);
-        window.removeEventListener("keydown", unlockAudio);
-        window.removeEventListener("touchstart", unlockAudio);
-      }).catch(() => {});
-    };
-
-    window.addEventListener("click", unlockAudio);
-    window.addEventListener("keydown", unlockAudio);
-    window.addEventListener("touchstart", unlockAudio);
-
-    return () => {
-      window.removeEventListener("click", unlockAudio);
-      window.removeEventListener("keydown", unlockAudio);
-      window.removeEventListener("touchstart", unlockAudio);
-    };
-  }, []);
 
   return (
     <PreloadContext.Provider value={{ isPreloadFinished, setPreloadFinished }}>

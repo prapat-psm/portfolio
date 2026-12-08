@@ -67,11 +67,11 @@ export const getWorkExperiences = unstable_cache(
   { tags: [CACHE_TAGS.workExperiences] },
 );
 
-export const getProfile = unstable_cache(
+export const getResume = unstable_cache(
   async () => {
     const payload = await getPayload({ config });
-    return payload.findGlobal({ slug: "profile", ...RELATION_QUERY });
+    return payload.findGlobal({ slug: "resume", ...RELATION_QUERY });
   },
-  ["profile"],
-  { tags: [CACHE_TAGS.profile] },
+  ["resume"],
+  { tags: [CACHE_TAGS.resume] },
 );

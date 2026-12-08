@@ -4,7 +4,7 @@ import { motion, type Variants } from "motion/react";
 import { Button } from "@/components/Button";
 import { usePreload } from "@/components/Preload/PreloadProvider";
 import { Download } from "../Icons/Download";
-import Link from "next/link";
+import type { ResumeLink } from "@/libs/resume";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -27,10 +27,10 @@ const itemVariants: Variants = {
 };
 
 type InformationProps = {
-  resumeUrl: string;
+  resume: ResumeLink;
 };
 
-const Information = ({ resumeUrl }: InformationProps) => {
+const Information = ({ resume }: InformationProps) => {
   const { isPreloadFinished } = usePreload();
 
   return (
@@ -78,15 +78,17 @@ const Information = ({ resumeUrl }: InformationProps) => {
           Contact
         </Button>
 
-        <Link
-          href={resumeUrl}
-          download
+        {/* Plain <a>: next/link would prefetch the PDF. Payload serves the file from this
+            origin, so `download` saves it instead of opening it. */}
+        <a
+          href={resume.url}
+          download={resume.filename ?? true}
           target="_blank"
           rel="noopener noreferrer"
           className="flex px-1 items-center gap-1 text-on-surface-variant underline cursor-pointer hover:no-underline">
           <Download className="size-5" />
-          <span>Resume (Updated 2026)</span>
-        </Link>
+          <span>Resume (Updated {resume.year})</span>
+        </a>
       </motion.div>
     </motion.div>
   );
