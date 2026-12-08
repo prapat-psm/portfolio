@@ -9,37 +9,44 @@ import { PageTransitionProvider } from "@/components/PageTransition/PageTransiti
 import { getSiteUrl } from "@/libs/site-url";
 import { fontVariables } from "@/libs/fonts";
 import { SiteAnalytics } from "@/components/Analytics/SiteAnalytics";
+import { getProfile } from "@/libs/data";
+import { getHeroContent } from "@/libs/profile";
+import { buildPersonJsonLd, buildSiteMetadata, serializeJsonLd } from "@/libs/seo";
 
-const title = "Prapat's Portfolio";
-const description =
-  "Prapat Prapatsornmanu, senior frontend developer. Projects, tech stack and work experience built with Next.js.";
+const siteName = "Prapat's Portfolio";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: { default: title, template: `%s | ${title}` },
-  description,
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: "/",
-    title,
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = buildSiteMetadata(getHeroContent(await getProfile()));
+
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: { default: title, template: `%s | ${siteName}` },
     description,
-    siteName: title,
-    images: [{ url: "/portrait.png", alt: "Prapat Prapatsornmanu" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-    images: ["/portrait.png"],
-  },
-};
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      url: "/",
+      title,
+      description,
+      siteName,
+      images: [{ url: "/portrait.png", alt: "Prapat Prapatsornmanu" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/portrait.png"],
+    },
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const hero = getHeroContent(await getProfile());
+
   return (
     <html
       lang="en"
@@ -54,6 +61,10 @@ export default function RootLayout({
             <FloatingButton />
           </PageTransitionProvider>
         </PreloadProvider>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildPersonJsonLd(hero, getSiteUrl())) }}
+        />
         <SiteAnalytics />
       </body>
     </html>
