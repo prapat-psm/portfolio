@@ -17,10 +17,11 @@
   --color-on-background: #dee5ff;
   --color-on-surface-variant: #a3aac4;
 
-  /* Typography: pixel fonts for accents, --font-body for reading */
-  --font-body: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* Typography */
   --font-silkscreen:
     var(--font-silkscreen), ui-sans-serif, system-ui, sans-serif;
+  --font-pixelify-sans:
+    var(--font-pixelify-sans), ui-sans-serif, system-ui, sans-serif;
   --font-press-start-2p: var(--font-press-start-2p), cursive;
 
   /* Elevation (Atmospheric shadows) */
@@ -33,18 +34,7 @@
 
 @layer base {
   body {
-    @apply bg-surface text-on-background font-body antialiased;
-  }
-
-  /* Short UI text stays pixel; long text uses the body font */
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  label {
-    @apply font-silkscreen;
+    @apply bg-surface text-on-background font-silkscreen antialiased;
   }
 }
 
@@ -134,7 +124,7 @@
   }
 
   .pixel-tag {
-    @apply px-2 pt-1 pb-1.5 text-xs font-normal font-silkscreen hover:text-primary;
+    @apply px-2 pt-1 pb-1.5 text-xs font-normal hover:text-primary;
     box-shadow:
       0px 2px var(--color-outline-variant),
       0px -2px var(--color-outline-variant),
