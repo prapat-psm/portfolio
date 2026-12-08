@@ -8,6 +8,7 @@ import { Preload } from "@/components/Preload";
 import { PageTransitionProvider } from "@/components/PageTransition/PageTransitionProvider";
 import { getSiteUrl } from "@/libs/site-url";
 import { fontVariables } from "@/libs/fonts";
+import { fontModeInitScript } from "@/libs/font-preference";
 import { SiteAnalytics } from "@/components/Analytics/SiteAnalytics";
 
 const title = "Prapat's Portfolio";
@@ -41,9 +42,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    // suppressHydrationWarning: the init script may add data-font before React hydrates
     <html
       lang="en"
-      className={`${fontVariables} h-full antialiased`}>
+      className={`${fontVariables} h-full antialiased`}
+      suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: fontModeInitScript }} />
+      </head>
       <body className="min-h-full flex flex-col bg-surface text-on-background">
         <PreloadProvider>
           <PageTransitionProvider>

@@ -36,6 +36,11 @@
     @apply bg-surface text-on-background font-body antialiased;
   }
 
+  /* Font toggle (components/Header/FontToggle): pixel font for all text */
+  html[data-font="pixel"] body {
+    @apply font-silkscreen;
+  }
+
   /* Short UI text stays pixel; long text uses the body font */
   h1,
   h2,
