@@ -8,13 +8,22 @@ import { LAYER_LABELS } from "@/libs/project-layers";
 
 interface ProjectCardProps {
   project: Project;
+  /** Position in the list: the first row (0-2) is above the fold and loads eagerly. */
+  index?: number;
   onOpen?: () => void;
+  /** Passed by AnimatePresence mode="popLayout" so exiting cards leave the grid flow at once. */
+  ref?: React.Ref<HTMLButtonElement>;
 }
+
+const ABOVE_THE_FOLD = 3;
 
 export const ProjectCard = ({
   project,
+  index = ABOVE_THE_FOLD,
   onOpen,
+  ref,
 }: ProjectCardProps) => {
+  const eager = index < ABOVE_THE_FOLD;
   const [isImageLoading, setIsImageLoading] = useState(true);
   const imageUrl =
     project.featuredImage && typeof project.featuredImage === "object"
@@ -31,13 +40,15 @@ export const ProjectCard = ({
 
   return (
     <motion.button
-      layout
+      ref={ref}
+      layout="position"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.6, type: "spring", bounce: 0.2 }}
+      exit={{ opacity: 0, transition: { duration: 0.15 } }}
+      whileHover={{ y: -8 }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
       onClick={() => onOpen?.()}
-      className="group flex flex-col gap-4 text-left w-full hover:-translate-y-2 transition-transform relative">
+      className="group flex flex-col gap-4 text-left w-full relative">
       <div className="aspect-video bg-surface-variant/20 pixel-card overflow-hidden relative group-hover:shadow-[0px_4px_var(--color-primary-dim),0px_-4px_var(--color-primary-dim),4px_0px_var(--color-primary-dim),-4px_0px_var(--color-primary-dim)] transition-all duration-300">
         {imageUrl && (
           <Image
@@ -45,7 +56,8 @@ export const ProjectCard = ({
             alt={imageAlt}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            loading="lazy"
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : undefined}
             onLoad={() => setIsImageLoading(false)}
             className={`object-cover transition-all duration-300 ${
               isImageLoading ? "scale-105 blur-xs opacity-0" : "scale-100 blur-0 opacity-100"

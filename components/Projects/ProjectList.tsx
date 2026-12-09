@@ -54,20 +54,20 @@ export const ProjectList = ({
       {filters.length > 2 && (
         <LayerFilter filters={filters} value={filter} onChange={handleFilter} />
       )}
-      <motion.div
-        layout
+      <div
         className="py-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16"
       >
         <AnimatePresence mode="popLayout" initial={false}>
-          {visibleProjects.map((project) => (
+          {visibleProjects.map((project, index) => (
             <ProjectCard
               key={project.id}
               project={project}
+              index={index}
               onOpen={() => setSelectedProject(project)}
             />
           ))}
         </AnimatePresence>
-      </motion.div>
+      </div>
 
       {visible < projects.length && (
         <div className="flex justify-center mt-20">

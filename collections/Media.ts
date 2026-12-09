@@ -5,7 +5,17 @@ import { preventDeleteIfReferenced } from './hooks/preventDeleteIfReferenced'
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  upload: true,
+  upload: {
+    // Payload serves files with max-age=0, so every image-optimizer miss re-downloads the
+    // original from S3 through a function. Let the CDN keep them.
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set(
+        'Cache-Control',
+        'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=86400',
+      )
+      return headers
+    },
+  },
   hooks: {
     ...revalidateCollection([CACHE_TAGS.projects]),
     beforeDelete: [
