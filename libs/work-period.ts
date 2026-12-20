@@ -35,6 +35,8 @@ const toWorkDate = (value?: string | null): WorkDate => {
 
 export const formatWorkPeriod = ({ yearStart, yearEnd, isCurrent }: PeriodInput): WorkPeriod => {
   const start = toWorkDate(yearStart);
-  const end = isCurrent || !yearEnd ? null : toWorkDate(yearEnd);
+  // An unparsable end date counts as "no end date" rather than an empty <time>.
+  const parsedEnd = isCurrent ? EMPTY : toWorkDate(yearEnd);
+  const end = parsedEnd.label ? parsedEnd : null;
   return { start, end, label: `${start.label} — ${end ? end.label : "Present"}` };
 };

@@ -1,7 +1,18 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { WorkExperience } from "@/payload-types";
 import { WorkExperienceTimeline } from "./WorkExperienceTimeline";
+
+const job = (id: number, role: string): WorkExperience => ({
+  id,
+  role,
+  companyName: "Co",
+  yearStart: "2022-01-01T12:00:00.000Z",
+  description: { root: { type: "root", children: [], direction: null, format: "", indent: 0, version: 1 } },
+  updatedAt: "",
+  createdAt: "",
+});
 
 vi.mock("./WorkExperienceItem", () => ({
   WorkExperienceItem: ({ experience }: { experience: { role: string } }) => <li>{experience.role}</li>,
@@ -19,13 +30,13 @@ describe("WorkExperienceTimeline", () => {
   it("shows a friendly empty state instead of a blank page", () => {
     render(<WorkExperienceTimeline experiences={[]} />);
     expect(screen.queryByRole("list")).toBeNull();
-    expect(screen.getByRole("status").textContent).toMatch(/no work experience/i);
+    expect(screen.getByText(/no work experience/i)).toBeTruthy();
   });
 
   it("renders the experiences as an ordered list", () => {
     render(
       <WorkExperienceTimeline
-        experiences={[{ id: 1, role: "A" }, { id: 2, role: "B" }] as never}
+        experiences={[job(1, "A"), job(2, "B")]}
       />,
     );
     expect(screen.getByRole("list").tagName).toBe("OL");

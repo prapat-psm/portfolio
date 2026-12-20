@@ -16,7 +16,7 @@ export const WorkExperienceTimeline = ({ experiences }: WorkExperienceTimelinePr
       />
 
       {experiences.length === 0 ? (
-        <p role="status" className="pixel-card p-6 text-center text-on-surface-variant">
+        <p className="pixel-card p-6 text-center text-on-surface-variant">
           No work experience to show yet. Please check back soon.
         </p>
       ) : (

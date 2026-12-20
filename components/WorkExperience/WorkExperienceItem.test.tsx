@@ -71,6 +71,16 @@ describe("WorkExperienceItem", () => {
     for (const t of container.querySelectorAll("time")) expect(t.className).toContain("whitespace-nowrap");
   });
 
+  it("skips the start <time> when the start date is missing", () => {
+    const { container } = renderItem({ yearStart: "" });
+    expect([...container.querySelectorAll("time")].every((t) => t.textContent)).toBe(true);
+  });
+
+  it("names the company in the skills list label", () => {
+    renderItem();
+    expect(screen.getByRole("list", { name: "Skills used at Studio Craftsmanship" })).toBeTruthy();
+  });
+
   it("lists the skills", () => {
     renderItem();
     expect(screen.getByText("React")).toBeTruthy();

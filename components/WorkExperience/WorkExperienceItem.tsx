@@ -32,7 +32,7 @@ export const WorkExperienceItem = ({ experience }: WorkExperienceItemProps) => {
 
       <Reveal
         slide
-        className="p-5 md:p-8 pixel-card transition-all hover:-translate-y-1">
+        className="p-5 md:p-8 pixel-card transition-all motion-safe:hover:-translate-y-1">
         <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-4 mb-4">
           <div className="min-w-0 space-y-2">
             <h2 className="text-base sm:text-xl md:text-2xl font-bold text-on-background font-press-start-2p break-words group-hover:text-primary transition-colors">
@@ -60,10 +60,14 @@ export const WorkExperienceItem = ({ experience }: WorkExperienceItemProps) => {
                 ? "border-primary text-primary"
                 : "border-outline-variant text-on-surface-variant",
             )}>
-            <time dateTime={start.dateTime} className="whitespace-nowrap">
-              {start.label}
-            </time>
-            {" — "}
+            {start.label && (
+              <>
+                <time dateTime={start.dateTime} className="whitespace-nowrap">
+                  {start.label}
+                </time>
+                {" — "}
+              </>
+            )}
             {end ? (
               <time dateTime={end.dateTime} className="whitespace-nowrap">
                 {end.label}
@@ -81,7 +85,7 @@ export const WorkExperienceItem = ({ experience }: WorkExperienceItemProps) => {
         )}
 
         {skills.length > 0 && (
-          <ul className="flex flex-wrap gap-2" aria-label="Skills used">
+          <ul className="flex flex-wrap gap-2" aria-label={`Skills used at ${experience.companyName}`}>
             {skills.map((skill) => (
               <li key={typeof skill === "object" ? skill.id : skill} className="pixel-tag">
                 {typeof skill === "object" ? skill.name : skill}

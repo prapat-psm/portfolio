@@ -36,6 +36,16 @@ describe("formatWorkPeriod", () => {
     );
   });
 
+  it("treats an invalid end date as Present instead of an empty end", () => {
+    const period = formatWorkPeriod({
+      yearStart: "2022-01-01T12:00:00.000Z",
+      yearEnd: "not-a-date",
+      isCurrent: false,
+    });
+    expect(period.end).toBeNull();
+    expect(period.label).toBe("Jan 2022 — Present");
+  });
+
   it("returns empty labels for a missing or invalid date instead of 'Invalid Date'", () => {
     expect(formatWorkPeriod({ yearStart: "" }).start).toEqual({ label: "", dateTime: "" });
     expect(formatWorkPeriod({ yearStart: "not-a-date" }).start).toEqual({
