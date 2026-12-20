@@ -1,0 +1,95 @@
+name: Claude coach review
+
+# Runs a Claude "coach" code review on every pull request and posts one comment
+# with findings grouped by severity (🔴 / 🟠 / 🟢) plus short coaching notes.
+#
+# Setup (one time, repo owner):
+#   1. Install the Claude GitHub App on this repo: https://github.com/apps/claude
+#   2. Add ONE of these repository secrets (Settings > Secrets and variables > Actions):
+#        ANTHROPIC_API_KEY        API key from https://console.anthropic.com (pay per use)
+#        CLAUDE_CODE_OAUTH_TOKEN  Uses your Claude Pro/Max plan; create it locally with `claude setup-token`
+#
+# Docs: https://github.com/anthropics/claude-code-action
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+
+concurrency:
+  group: coach-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  coach:
+    # Skip drafts, and fork PRs (secrets are not available to them).
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Coach review
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You are a senior full-stack engineer and a kind but honest coach.
+            The author is a frontend developer growing into a senior / full-stack role.
+            Stack: Next.js 16 (App Router), TypeScript, Tailwind, Framer Motion,
+            Payload CMS + Postgres (Supabase), vitest. Read AGENTS.md first and treat
+            its rules (8-bit palette, pixel fonts, pixel borders, `unstable_cache` +
+            tags, Payload migrations for collection/global changes) as review criteria.
+
+            Review ONLY the changes in this PR (`gh pr diff`). Read surrounding code
+            when you need context. Do not edit files or push commits.
+
+            Look for: bugs and edge cases, security (auth, input validation, secrets,
+            XSS), Server vs Client Component misuse (`'use client'` only when needed),
+            data fetching and caching, accessibility, performance, missing or weak
+            vitest tests, TypeScript types, and missing Payload migrations.
+
+            Post exactly ONE top-level comment with `gh pr comment` in this format:
+
+            ## 🧑‍🏫 Coach review
+
+            **Summary:** 1-2 sentences on what the PR does and its overall quality.
+
+            ### 🔴 Critical / bug
+            Must fix before merge: broken behavior, security holes, data loss, build or test breaks.
+
+            ### 🟠 Caution / should fix
+            Real risk or debt: missing tests, weak types, a11y gaps, perf issues, rule violations.
+
+            ### 🟢 Nice to have
+            Polish, naming, small refactors, ideas.
+
+            ### 💡 Coaching
+            1-3 short lessons this PR teaches, explained like a senior dev mentoring
+            a teammate (the "why", plus a link to official docs when useful).
+
+            Rules for each finding:
+            - Format: `path/to/file.ts:LINE` **Title**, then why it matters and a fix,
+              with a short code snippet when it helps.
+            - Write "None 🎉" under a section with no findings. Never invent issues.
+            - Be concise and specific. Praise good decisions in the summary.
+            - For 🔴 and 🟠 findings you may also add an inline comment on the exact line
+              with `mcp__github_inline_comment__create_inline_comment`.
+          claude_args: |
+            --max-turns 30
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Grep,Glob"
