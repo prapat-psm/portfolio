@@ -63,7 +63,7 @@ const InputField = ({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="text-red-400 text-xs font-bold pt-1"
+              className="text-error text-xs font-bold pt-1"
             >
               {errorMessage}
             </motion.p>

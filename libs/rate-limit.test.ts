@@ -25,3 +25,15 @@ describe("createRateLimiter", () => {
     expect(isAllowed("b", 0)).toBe(true);
   });
 });
+
+describe("createRateLimiter memory", () => {
+  it("drops expired entries so the map doesn't grow forever", () => {
+    const isAllowed = createRateLimiter({ limit: 1, windowMs: 1000 });
+    isAllowed("a", 0);
+    isAllowed("b", 0);
+    expect(isAllowed.size()).toBe(2);
+
+    isAllowed("c", 5000);
+    expect(isAllowed.size()).toBe(1);
+  });
+});

@@ -195,7 +195,7 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
                       key="success"
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="flex gap-x-2 items-center justify-center text-green-400 font-bold">
+                      className="flex gap-x-2 items-center justify-center font-bold">
                       <span>Sent Successfully</span>
                       <Checked className="size-5" />
                     </motion.span>
@@ -226,7 +226,7 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mt-6 flex gap-x-2 items-center text-red-400 text-sm bg-red-400/10 p-3 pixel-tag border-red-400/20">
+                className="mt-6 flex gap-x-2 items-center pixel-alert">
                 <Alert className="size-5" />
                 <span>{state.error}</span>
               </motion.div>
