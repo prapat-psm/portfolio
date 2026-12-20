@@ -38,4 +38,16 @@ describe("preventDeleteIfReferenced", () => {
       message: expect.stringContaining("2 project(s), Profile"),
     });
   });
+
+  it("attaches data, so Payload's REST error formatter keeps the message in production builds", async () => {
+    const payload = {
+      count: vi.fn().mockResolvedValue({ totalDocs: 1 }),
+      findGlobal: vi.fn().mockResolvedValue({ file: null }),
+    };
+
+    await expect(run(payload).result).rejects.toMatchObject({
+      isPublic: true,
+      data: { usedBy: [expect.stringContaining("1 project(s)")] },
+    });
+  });
 });

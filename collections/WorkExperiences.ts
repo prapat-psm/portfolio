@@ -62,16 +62,17 @@ export const WorkExperiences: CollectionConfig = {
             condition: (data) => !data.isCurrent,
           },
         },
-        {
-          name: 'isCurrent',
-          type: 'checkbox',
-          label: 'Currently Working Here',
-          defaultValue: false,
-          admin: {
-            position: 'sidebar',
-          },
-        },
       ],
+    },
+    {
+      // Sidebar fields live at the top level, not inside the date row.
+      name: 'isCurrent',
+      type: 'checkbox',
+      label: 'Currently Working Here',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+      },
     },
     {
       name: 'description',

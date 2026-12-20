@@ -33,6 +33,13 @@ export const preventDeleteIfReferenced =
     }
 
     if (usedBy.length > 0) {
-      throw new APIError(`Can't delete: still used by ${usedBy.join(", ")}. Remove it there first.`, 409, null, true);
+      // `data` must be set: without it, Payload's REST formatter falls back to
+      // "An unknown error occurred." in minified production builds.
+      throw new APIError(
+        `Can't delete: still used by ${usedBy.join(", ")}. Remove it there first.`,
+        409,
+        { usedBy },
+        true,
+      );
     }
   };

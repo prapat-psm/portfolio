@@ -3,15 +3,20 @@ import { revalidateCollection } from "@/libs/revalidate";
 import { validateHttpUrl } from "@/libs/validators";
 import { LAYER_LABELS, PROJECT_LAYERS } from "@/libs/project-layers";
 import { CollectionConfig, FieldHook } from "payload";
+import { preventDeleteIfReferenced } from "./hooks/preventDeleteIfReferenced";
 
 const format = (val: string): string =>
   val
-    .replace(/ /g, "-")
+    .trim()
+    .replace(/\s+/g, "-")
     .replace(/[^\w-]+/g, "")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+|-+$/g, "")
     .toLowerCase();
 
-const formatSlug: FieldHook = ({ operation, value, originalDoc, data }) => {
-  if (typeof value === "string") {
+/** Formats a typed slug; an empty slug is built from the title (Thai-only titles stay empty, so `required` asks for one). */
+export const formatSlug: FieldHook = ({ operation, value, originalDoc, data }) => {
+  if (typeof value === "string" && value.trim() !== "") {
     return format(value);
   }
 
@@ -35,7 +40,15 @@ export const Projects: CollectionConfig = {
     read: () => true,
   },
   orderable: true,
-  hooks: revalidateCollection([CACHE_TAGS.projects]),
+  hooks: {
+    // The Profile global shows the featured project, so its cache goes stale too.
+    ...revalidateCollection([CACHE_TAGS.projects, CACHE_TAGS.profile]),
+    beforeDelete: [
+      preventDeleteIfReferenced([
+        { global: "profile", field: "featuredProject", label: "the Profile global (featured project)" },
+      ]),
+    ],
+  },
   fields: [
     {
       name: "title",
@@ -50,7 +63,7 @@ export const Projects: CollectionConfig = {
       unique: true,
       admin: {
         position: "sidebar",
-        description: "URL slug (auto-generated from title)",
+        description: "URL slug (auto-generated from title, type one if the title is Thai)",
       },
       hooks: {
         beforeValidate: [formatSlug],
