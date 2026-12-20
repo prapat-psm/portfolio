@@ -102,6 +102,25 @@ describe("submitContactForm", () => {
     expect(replyHtml).not.toContain("evil.example");
   });
 
+  it("returns an error instead of crashing the page when Resend throws", async () => {
+    send.mockRejectedValue(new Error("Failed to render React component"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const submit = await loadAction();
+    const result = await submit(initial, form(valid));
+
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/failed to send/i);
+  });
+
+  it("can render the email templates the way Resend does", async () => {
+    // Resend renders `react:` with a dynamic import of @react-email/render.
+    // Without that package every send throws in production.
+    const { render } = await import("@react-email/render");
+    const { NotificationEmail } = await import("@/emails/NotificationEmail");
+    const html = await render(NotificationEmail(valid));
+    expect(html).toContain("visitor@acme.com");
+  });
+
   it("still succeeds when only the auto-reply fails", async () => {
     vi.stubEnv("CONTACT_FROM_EMAIL", "Prapat <hi@prapat.dev>");
     send

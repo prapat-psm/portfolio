@@ -61,13 +61,14 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
     mode: "onSubmit",
   });
 
-  // Handle success state and reset
+  // Clear the form after each successful send. Keyed on timestamp, because
+  // `success` stays true between two sends and would not re-run the effect.
   useEffect(() => {
-    if (state.success) {
+    if (state.success && state.timestamp) {
       reset();
       formRef.current?.reset();
     }
-  }, [state.success, reset]);
+  }, [state.success, state.timestamp, reset]);
 
   // Explicit render: the implicit `.cf-turnstile` scan only runs once per page
   // load, so the widget would be missing after a client-side navigation.
@@ -96,11 +97,13 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
   }, [state.timestamp]);
 
   // Only reach the server once the client-side check passes.
-  const onSubmit = handleSubmit(() => {
-    if (!formRef.current) return;
-    const formData = new FormData(formRef.current);
-    startTransition(() => formAction(formData));
-  });
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const form = e.currentTarget;
+    void handleSubmit(() => {
+      const formData = new FormData(form);
+      startTransition(() => formAction(formData));
+    })(e);
+  };
 
   return (
     <div className="w-full max-w-2xl mx-auto">

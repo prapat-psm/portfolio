@@ -102,6 +102,32 @@ describe("Contact Form", () => {
     );
   });
 
+  it("clears the form after every successful send, not only the first", async () => {
+    submitContactForm
+      .mockResolvedValueOnce({ success: true, timestamp: 1 })
+      .mockResolvedValueOnce({ success: true, timestamp: 2 });
+    render(<Form />);
+
+    fillValid();
+    await submit();
+    await waitFor(() => expect(submitContactForm).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect((screen.getByLabelText("Company") as HTMLInputElement).value).toBe(""),
+    );
+
+    // New values: React ignores a change event that repeats its last known value.
+    fill("Company", "Globex");
+    fill("Email", "visitor@globex.com");
+    fill("Telephone", "0991111111");
+    await act(async () => {
+      fireEvent.submit(screen.getByLabelText("Company").closest("form")!);
+    });
+    await waitFor(() => expect(submitContactForm).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect((screen.getByLabelText("Company") as HTMLInputElement).value).toBe(""),
+    );
+  });
+
   it("renders Turnstile explicitly so it works after client-side navigation", () => {
     const renderWidget = vi.fn(() => "widget-1");
     const remove = vi.fn();

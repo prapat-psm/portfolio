@@ -80,37 +80,46 @@ export async function submitContactForm(
   // Set CONTACT_FROM_EMAIL to an address on a domain verified in Resend.
   const verifiedSender = process.env.CONTACT_FROM_EMAIL;
   const ownerEmail = process.env.CONTACT_TO_EMAIL || "prapat.psm@gmail.com";
+  const sendFailed: ContactFormState = {
+    success: false,
+    error: "Failed to send email. Please try again later.",
+    timestamp,
+  };
 
   // 1. Notify the owner first: this is the email that must not get lost.
-  const { error: notifyError } = await resend.emails.send({
-    from: verifiedSender || TEST_SENDER,
-    to: ownerEmail,
-    replyTo: data.email,
-    subject: `New Contact Submission from ${data.company}`,
-    react: NotificationEmail(data),
-  });
+  //    Resend returns API errors but can still throw (e.g. rendering), so
+  //    catch both: a throw here would replace the page with the error screen.
+  try {
+    const { error: notifyError } = await resend.emails.send({
+      from: verifiedSender || TEST_SENDER,
+      to: ownerEmail,
+      replyTo: data.email,
+      subject: `New Contact Submission from ${data.company}`,
+      react: NotificationEmail(data),
+    });
 
-  if (notifyError) {
-    console.error("Error sending notification email:", notifyError);
-    return {
-      success: false,
-      error: "Failed to send email. Please try again later.",
-      timestamp,
-    };
+    if (notifyError) {
+      console.error("Error sending notification email:", notifyError);
+      return sendFailed;
+    }
+  } catch (err) {
+    console.error("Error sending notification email:", err);
+    return sendFailed;
   }
 
   // 2. Auto-reply to the visitor, only from a verified domain.
   //    A failure here is logged but doesn't fail the submission.
   if (verifiedSender) {
-    const { error: replyError } = await resend.emails.send({
-      from: verifiedSender,
-      to: data.email,
-      subject: "Thank you for reaching out",
-      react: ResponseEmail({ email: data.email }),
-    });
-
-    if (replyError) {
-      console.error("Error sending auto-reply email:", replyError);
+    try {
+      const { error: replyError } = await resend.emails.send({
+        from: verifiedSender,
+        to: data.email,
+        subject: "Thank you for reaching out",
+        react: ResponseEmail({ email: data.email }),
+      });
+      if (replyError) console.error("Error sending auto-reply email:", replyError);
+    } catch (err) {
+      console.error("Error sending auto-reply email:", err);
     }
   }
 
