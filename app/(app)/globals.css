@@ -36,6 +36,12 @@
   body {
     @apply bg-surface text-on-background font-silkscreen antialiased;
   }
+
+  /* Square, high-contrast keyboard focus ring that matches the pixel borders */
+  :focus-visible {
+    outline: 4px solid var(--color-tertiary);
+    outline-offset: 4px;
+  }
 }
 
 @layer components {

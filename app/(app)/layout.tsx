@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { FloatingButton } from "@/components/FloatingButton";
+import { MAIN_ID, SkipLink } from "@/components/SkipLink";
 import { PreloadProvider } from "@/components/Preload/PreloadProvider";
 import { Preload } from "@/components/Preload";
 import { PageTransitionProvider } from "@/components/PageTransition/PageTransitionProvider";
@@ -54,9 +55,10 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col bg-surface text-on-background">
         <PreloadProvider>
           <PageTransitionProvider>
+            <SkipLink />
             <Preload />
             <Header />
-            <main className="flex-1 flex flex-col">{children}</main>
+            <main id={MAIN_ID} tabIndex={-1} className="flex-1 flex flex-col outline-none">{children}</main>
             <Footer />
             <FloatingButton />
           </PageTransitionProvider>

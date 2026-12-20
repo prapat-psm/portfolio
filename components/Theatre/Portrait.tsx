@@ -21,8 +21,8 @@ const Portrait = ({ className, ...restProps }: PortraitProps) => {
         src="/portrait.gif"
         alt="Prapat Prapatsornmanu"
         preload
-        width={900}
-        height={1200}
+        width={993}
+        height={1114}
         className="mx-auto"
         unoptimized
         style={{
