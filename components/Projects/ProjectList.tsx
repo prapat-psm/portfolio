@@ -12,6 +12,14 @@ import { LayerFilter } from "./LayerFilter";
 const subscribeNever = () => () => {};
 const getOpenSlug = () => new URLSearchParams(window.location.search).get("open");
 
+/** Drop `?open=` so a reload or a shared URL doesn't reopen a dialog the visitor closed. */
+const clearOpenParam = () => {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("open")) return;
+  url.searchParams.delete("open");
+  window.history.replaceState(window.history.state, "", url);
+};
+
 interface ProjectListProps {
   initialProjects: Project[];
   isHomePage?: boolean;
@@ -75,9 +83,9 @@ export const ProjectList = ({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={handleLoadMore}
-            className="group flex flex-col items-center gap-4 focus:outline-hidden"
+            className="group flex flex-col items-center gap-4 p-2 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
-            <div className="w-16 h-16 rounded-full border border-outline/20 flex items-center justify-center group-hover:border-primary group-hover:bg-primary/5 transition-all duration-300">
+            <div className="w-16 h-16 pixel-card flex items-center justify-center group-hover:bg-primary/10 transition-colors duration-300">
               <Plus className="text-on-surface-variant group-hover:text-primary transition-all group-hover:rotate-90 duration-500" />
             </div>
             <span className="label-md uppercase font-black tracking-widest text-on-surface-variant group-hover:text-primary transition-colors">
@@ -94,6 +102,7 @@ export const ProjectList = ({
           if (open) return;
           setSelectedProject(null);
           setLinkDismissed(true);
+          clearOpenParam();
         }}
       />
     </div>

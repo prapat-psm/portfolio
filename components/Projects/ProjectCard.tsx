@@ -48,7 +48,7 @@ export const ProjectCard = ({
       whileHover={{ y: -8 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
       onClick={() => onOpen?.()}
-      className="group flex flex-col gap-4 text-left w-full relative">
+      className="group flex flex-col gap-4 text-left w-full relative focus-visible:outline-4 focus-visible:outline-offset-8 focus-visible:outline-primary">
       <div className="aspect-video bg-surface-variant/20 pixel-card overflow-hidden relative group-hover:shadow-[0px_4px_var(--color-primary-dim),0px_-4px_var(--color-primary-dim),4px_0px_var(--color-primary-dim),-4px_0px_var(--color-primary-dim)] transition-all duration-300">
         {imageUrl && (
           <Image

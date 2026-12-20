@@ -31,4 +31,9 @@ describe("ProjectCard", () => {
     expect(html).toContain('data-loading="lazy"');
     expect(html).not.toContain("data-priority");
   });
+
+  it("shows a focus ring for keyboard users", () => {
+    const html = renderToStaticMarkup(<ProjectCard project={project} index={0} />);
+    expect(html).toContain("focus-visible:outline");
+  });
 });
