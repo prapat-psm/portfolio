@@ -18,7 +18,7 @@ const Stacks = async ({ ...restProps }: React.ComponentProps<"section">) => {
           <ListStacks stacks={stacks} />
         ) : (
           <p role="status" className="pixel-card p-8 text-center text-on-surface-variant">
-            Stacks are loading their next save file. Check back soon.
+            No stacks to show yet. Check back soon.
           </p>
         )}
       </div>

@@ -28,7 +28,7 @@ const populatedSkills = (skills: Stack["skills"]): Skill[] =>
   (skills ?? []).filter((skill): skill is Skill => typeof skill === "object");
 
 const ListStacks = ({ stacks }: { stacks: Stack[] }) => (
-  <ul className="py-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+  <ul role="list" className="py-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
     {stacks.map((stack, idx) => {
       const Icon = STACK_ICONS[stack.icon];
       const skills = populatedSkills(stack.skills);
@@ -55,7 +55,7 @@ const ListStacks = ({ stacks }: { stacks: Stack[] }) => (
           </div>
           <h3 className="font-pixelify-sans text-2xl font-bold">{stack.title}</h3>
           {skills.length > 0 && (
-            <ul className="flex flex-wrap gap-2" aria-label={`${stack.title} skills`}>
+            <ul role="list" className="flex flex-wrap gap-2" aria-label={`${stack.title} skills`}>
               {skills.map((skill) => (
                 <li key={skill.id} className="pixel-tag">
                   {skill.name}
