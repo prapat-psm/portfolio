@@ -5,8 +5,6 @@ import { ProjectList } from "./ProjectList";
 const Projects = async ({ ...restProps }: React.ComponentProps<"section">) => {
   const projects = await getProjects();
 
-  if (projects.length === 0) return null;
-
   return (
     <section
       id="projects"
@@ -17,9 +15,16 @@ const Projects = async ({ ...restProps }: React.ComponentProps<"section">) => {
           title="Projects"
           description="A showcase of recent digital experiences and technical solutions crafted to solve complex problems with elegant architecture."
           variants="secondary"
+          as="h1"
         />
 
-        <ProjectList initialProjects={projects} />
+        {projects.length > 0 ? (
+          <ProjectList initialProjects={projects} />
+        ) : (
+          <p className="pixel-card mx-auto max-w-xl p-6 text-center text-on-surface-variant">
+            No projects to show yet. Please check back soon.
+          </p>
+        )}
       </div>
     </section>
   );

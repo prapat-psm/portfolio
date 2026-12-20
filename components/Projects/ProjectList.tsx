@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectDialog } from "./ProjectDialog";
@@ -12,19 +12,26 @@ import { LayerFilter } from "./LayerFilter";
 const subscribeNever = () => () => {};
 const getOpenSlug = () => new URLSearchParams(window.location.search).get("open");
 
+/** Drop `?open=` so a reload or a shared URL doesn't reopen a dialog the visitor closed. */
+const clearOpenParam = () => {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("open")) return;
+  url.searchParams.delete("open");
+  window.history.replaceState(window.history.state, "", url);
+};
+
 interface ProjectListProps {
   initialProjects: Project[];
-  isHomePage?: boolean;
 }
 
-export const ProjectList = ({
-  initialProjects,
-  isHomePage = false,
-}: ProjectListProps) => {
-  // Use a smaller number initially for isHomePage to demonstrate load more
-  const initialShowCount = isHomePage ? 6 : 9;
+const PAGE_SIZE = 9;
+const LOAD_MORE_STEP = 3;
+
+export const ProjectList = ({ initialProjects }: ProjectListProps) => {
+  const initialShowCount = PAGE_SIZE;
   const [visible, setVisible] = useState(initialShowCount);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
 
   const [filter, setFilter] = useState<Filter>("all");
 
@@ -46,7 +53,7 @@ export const ProjectList = ({
   };
 
   const handleLoadMore = () => {
-    setVisible((prev) => prev + 3);
+    setVisible((prev) => prev + LOAD_MORE_STEP);
   };
 
   return (
@@ -63,11 +70,18 @@ export const ProjectList = ({
               key={project.id}
               project={project}
               index={index}
-              onOpen={() => setSelectedProject(project)}
+              onOpen={(opener) => {
+                openerRef.current = opener;
+                setSelectedProject(project);
+              }}
             />
           ))}
         </AnimatePresence>
       </div>
+
+      <p role="status" className="sr-only">
+        Showing {visibleProjects.length} of {projects.length} projects
+      </p>
 
       {visible < projects.length && (
         <div className="flex justify-center mt-20">
@@ -75,9 +89,9 @@ export const ProjectList = ({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={handleLoadMore}
-            className="group flex flex-col items-center gap-4 focus:outline-hidden"
+            className="group flex flex-col items-center gap-4 p-2 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
-            <div className="w-16 h-16 rounded-full border border-outline/20 flex items-center justify-center group-hover:border-primary group-hover:bg-primary/5 transition-all duration-300">
+            <div className="w-16 h-16 pixel-card flex items-center justify-center group-hover:bg-primary/10 transition-colors duration-300">
               <Plus className="text-on-surface-variant group-hover:text-primary transition-all group-hover:rotate-90 duration-500" />
             </div>
             <span className="label-md uppercase font-black tracking-widest text-on-surface-variant group-hover:text-primary transition-colors">
@@ -90,10 +104,12 @@ export const ProjectList = ({
       {/* Shared Dialog for all projects in this list */}
       <ProjectDialog
         project={dialogProject}
+        returnFocusRef={openerRef}
         onOpenChange={(open: boolean) => {
           if (open) return;
           setSelectedProject(null);
           setLinkDismissed(true);
+          clearOpenParam();
         }}
       />
     </div>

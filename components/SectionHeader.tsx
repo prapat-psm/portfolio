@@ -4,7 +4,7 @@ type SectionHeaderProps = React.ComponentProps<"div"> & {
   title: string;
   description: string;
   variants?: "primary" | "secondary";
-  /** Heading level: `h1` when the header is the page's main title. */
+  /** Heading level. Use "h1" when the section is the page's main heading. */
   as?: "h1" | "h2";
 };
 
