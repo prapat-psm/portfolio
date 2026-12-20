@@ -96,7 +96,8 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
     }
   }, [state.timestamp]);
 
-  // Only reach the server once the client-side check passes.
+  // Only reach the server once the client-side check passes. This form needs
+  // JS on purpose (the site already does); there is no no-JS fallback.
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     const form = e.currentTarget;
     void handleSubmit(() => {
@@ -218,6 +219,7 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
             </div>
           </form>
 
+          {/* Cleared while sending so screen readers announce every success. */}
           <p role="status" className="sr-only">
             {state.success && !isPending ? "Your message was sent successfully." : ""}
           </p>

@@ -19,7 +19,8 @@ export async function verifyTurnstile(
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) {
     // Required on the production deploy: refuse sends rather than run with no
-    // bot check. Previews and local dev stay optional.
+    // bot check. Previews and local dev stay optional. The site only deploys
+    // to Vercel, so VERCEL_ENV (not NODE_ENV) marks the live site.
     if (process.env.VERCEL_ENV === "production") {
       console.error("TURNSTILE_SECRET_KEY is not set: contact form refuses sends");
       return false;
