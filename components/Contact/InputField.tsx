@@ -14,6 +14,7 @@ interface InputFieldProps {
   register: UseFormRegisterReturn;
   error?: FieldError | string[];
   disabled?: boolean;
+  autoComplete?: string;
 }
 
 const InputField = ({
@@ -24,9 +25,11 @@ const InputField = ({
   icon,
   register,
   error,
-  disabled
+  disabled,
+  autoComplete,
 }: InputFieldProps) => {
   const errorMessage = Array.isArray(error) ? error[0] : error?.message;
+  const errorId = `${id}-error`;
 
   return (
     <div className="space-y-3">
@@ -44,6 +47,10 @@ const InputField = ({
           type={type}
           disabled={disabled}
           placeholder={placeholder}
+          autoComplete={autoComplete}
+          required
+          aria-invalid={errorMessage ? true : undefined}
+          aria-describedby={errorMessage ? errorId : undefined}
           className={cn(
             "pixel-input",
             errorMessage && "error"
@@ -52,10 +59,11 @@ const InputField = ({
         <AnimatePresence>
           {errorMessage && (
             <motion.p
+              id={errorId}
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="text-red-400 text-xs font-bold pt-1"
+              className="text-error text-xs font-bold pt-1"
             >
               {errorMessage}
             </motion.p>

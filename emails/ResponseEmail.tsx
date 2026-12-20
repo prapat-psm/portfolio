@@ -10,20 +10,19 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
+/**
+ * Auto-reply to the visitor. It goes to any address typed in the form, so it
+ * must not echo free text the visitor typed (company): that would let anyone
+ * send their own message to a stranger through this domain.
+ */
 interface ResponseEmailProps {
-  company: string;
   email: string;
-  tel: string;
 }
 
-export const ResponseEmail = ({
-  company,
-  email,
-  tel,
-}: ResponseEmailProps) => (
+export const ResponseEmail = ({ email }: ResponseEmailProps) => (
   <Html>
     <Head />
-    <Preview>Thanks for reaching out, {company}!</Preview>
+    <Preview>Thanks for reaching out!</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>Thank you for getting in touch</Heading>
@@ -31,12 +30,10 @@ export const ResponseEmail = ({
           Hi there,
         </Text>
         <Text style={text}>
-          I have received your message and will get back to you soon. Here is a summary of the information you provided:
+          I have received your message and will get back to you soon at:
         </Text>
         <Section style={detailsContainer}>
-          <Text style={detailsText}><strong>Company:</strong> {company}</Text>
           <Text style={detailsText}><strong>Email:</strong> {email}</Text>
-          <Text style={detailsText}><strong>Telephone:</strong> {tel}</Text>
         </Section>
         <Text style={text}>
           Best regards,<br />
