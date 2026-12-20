@@ -14,11 +14,14 @@ const ProjectDetailContent = dynamic(() => import("./ProjectDetailContent"), {
 interface ProjectDialogProps {
   project: Project | null;
   onOpenChange: (open: boolean) => void;
+  /** Element to focus when the dialog closes (the card that opened it). */
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 export const ProjectDialog = ({
   project,
   onOpenChange,
+  returnFocusRef,
 }: ProjectDialogProps) => {
   const isOpen = !!project;
 
@@ -30,7 +33,14 @@ export const ProjectDialog = ({
             <Dialog.Overlay className="fixed inset-0 backdrop-blur-md z-50" />
             {/* Clicks pass through this wrapper to the overlay, so a backdrop click closes the dialog. */}
             <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
-              <Dialog.Content asChild>
+              <Dialog.Content
+                asChild
+                onCloseAutoFocus={(e) => {
+                  const opener = returnFocusRef?.current;
+                  if (!opener?.isConnected) return;
+                  e.preventDefault();
+                  opener.focus();
+                }}>
                 <motion.div
                   initial={{ scale: 0.95, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}

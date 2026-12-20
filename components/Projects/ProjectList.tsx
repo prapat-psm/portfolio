@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectDialog } from "./ProjectDialog";
@@ -31,6 +31,7 @@ export const ProjectList = ({ initialProjects }: ProjectListProps) => {
   const initialShowCount = PAGE_SIZE;
   const [visible, setVisible] = useState(initialShowCount);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
 
   const [filter, setFilter] = useState<Filter>("all");
 
@@ -69,11 +70,18 @@ export const ProjectList = ({ initialProjects }: ProjectListProps) => {
               key={project.id}
               project={project}
               index={index}
-              onOpen={() => setSelectedProject(project)}
+              onOpen={(opener) => {
+                openerRef.current = opener;
+                setSelectedProject(project);
+              }}
             />
           ))}
         </AnimatePresence>
       </div>
+
+      <p role="status" className="sr-only">
+        Showing {visibleProjects.length} of {projects.length} projects
+      </p>
 
       {visible < projects.length && (
         <div className="flex justify-center mt-20">
@@ -96,6 +104,7 @@ export const ProjectList = ({ initialProjects }: ProjectListProps) => {
       {/* Shared Dialog for all projects in this list */}
       <ProjectDialog
         project={dialogProject}
+        returnFocusRef={openerRef}
         onOpenChange={(open: boolean) => {
           if (open) return;
           setSelectedProject(null);

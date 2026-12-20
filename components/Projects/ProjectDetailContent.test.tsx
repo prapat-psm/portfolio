@@ -25,4 +25,9 @@ describe("ProjectDetailContent", () => {
     expect(html).toMatch(/<h2[^>]*>A<\/h2>/);
     expect(html).toContain("<h3");
   });
+
+  it("scales the title down on small screens", () => {
+    const html = renderToStaticMarkup(<ProjectDetailContent project={project} />);
+    expect(html).toMatch(/<h2 class="[^"]*text-3xl[^"]*md:text-5xl/);
+  });
 });

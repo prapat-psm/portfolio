@@ -48,7 +48,7 @@ export default function ProjectDetailContent({
       <div className="px-6 py-10 lg:p-10 flex flex-col gap-10">
         <header className="flex flex-col gap-6">
           <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6 lg:gap-10">
-            <h2 className="flex-1 text-5xl font-black uppercase tracking-tighter">
+            <h2 className="flex-1 text-3xl md:text-5xl font-black uppercase tracking-tighter">
               {project.title}
             </h2>
 

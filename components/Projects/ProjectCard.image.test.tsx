@@ -5,6 +5,7 @@ import type { Project } from "@/payload-types";
 
 vi.mock("next/image", () => ({
   default: ({ onError, alt }: { onError?: () => void; alt: string }) => (
+    // eslint-disable-next-line @next/next/no-img-element
     <img alt={alt} onError={onError} />
   ),
 }));

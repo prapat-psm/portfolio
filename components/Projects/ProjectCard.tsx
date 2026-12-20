@@ -10,7 +10,8 @@ interface ProjectCardProps {
   project: Project;
   /** Position in the list: the first row (0-2) is above the fold and loads eagerly. */
   index?: number;
-  onOpen?: () => void;
+  /** Called with the title button, so the dialog can return focus to it on close. */
+  onOpen?: (opener: HTMLButtonElement) => void;
   /** Passed by AnimatePresence mode="popLayout" so exiting cards leave the grid flow at once. */
   ref?: React.Ref<HTMLElement>;
 }
@@ -86,7 +87,7 @@ export const ProjectCard = ({
         <h3 className="text-2xl group-hover:text-primary transition-colors font-semibold overflow-hidden">
           <button
             type="button"
-            onClick={() => onOpen?.()}
+            onClick={(e) => onOpen?.(e.currentTarget)}
             className="text-left cursor-pointer outline-none after:absolute after:inset-0 after:z-20 after:content-['']">
             {project.title}
           </button>
