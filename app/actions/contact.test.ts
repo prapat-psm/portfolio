@@ -90,6 +90,18 @@ describe("submitContactForm", () => {
     expect(result.error).toMatch(/failed to send/i);
   });
 
+  it("does not echo visitor-typed text in the auto-reply (spam relay)", async () => {
+    vi.stubEnv("CONTACT_FROM_EMAIL", "Prapat <hi@prapat.dev>");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const submit = await loadAction();
+    await submit(initial, form({ ...valid, company: "Win money at evil.example" }));
+
+    const notifyHtml = renderToStaticMarkup(send.mock.calls[0][0].react);
+    const replyHtml = renderToStaticMarkup(send.mock.calls[1][0].react);
+    expect(notifyHtml).toContain("evil.example");
+    expect(replyHtml).not.toContain("evil.example");
+  });
+
   it("still succeeds when only the auto-reply fails", async () => {
     vi.stubEnv("CONTACT_FROM_EMAIL", "Prapat <hi@prapat.dev>");
     send

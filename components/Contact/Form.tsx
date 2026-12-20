@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useCallback, useEffect, useRef } from "react";
 import Script from "next/script";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,11 +18,23 @@ import { InputField } from "./InputField";
 
 const initialState: ContactFormState = { success: false, error: null };
 
+type TurnstileApi = {
+  render: (
+    container: HTMLElement,
+    options: { sitekey: string; theme?: "light" | "dark" | "auto" },
+  ) => string | undefined;
+  reset: (widget?: string) => void;
+  remove: (widget: string) => void;
+};
+
 declare global {
   interface Window {
-    turnstile?: { reset: (widget?: string | HTMLElement) => void };
+    turnstile?: TurnstileApi;
   }
 }
+
+const TURNSTILE_SRC =
+  "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 type FormProps = {
   /** Cloudflare Turnstile site key. The widget only renders when it is set. */
@@ -31,6 +43,8 @@ type FormProps = {
 
 const Form = ({ turnstileSiteKey }: FormProps) => {
   const formRef = useRef<HTMLFormElement>(null);
+  const turnstileRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | undefined>(undefined);
 
   const [state, formAction, isPending] = useActionState(
     submitContactForm,
@@ -39,7 +53,7 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
 
   const {
     register,
-    trigger,
+    handleSubmit,
     reset,
     formState: { errors: clientErrors },
   } = useForm<ContactFormValues>({
@@ -55,10 +69,38 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
     }
   }, [state.success, reset]);
 
+  // Explicit render: the implicit `.cf-turnstile` scan only runs once per page
+  // load, so the widget would be missing after a client-side navigation.
+  const renderTurnstile = useCallback(() => {
+    const el = turnstileRef.current;
+    if (!turnstileSiteKey || !el || !window.turnstile || widgetIdRef.current) return;
+    widgetIdRef.current = window.turnstile.render(el, {
+      sitekey: turnstileSiteKey,
+      theme: "dark",
+    });
+  }, [turnstileSiteKey]);
+
+  useEffect(() => {
+    renderTurnstile();
+    return () => {
+      if (widgetIdRef.current) window.turnstile?.remove(widgetIdRef.current);
+      widgetIdRef.current = undefined;
+    };
+  }, [renderTurnstile]);
+
   // Turnstile tokens are single-use: get a fresh one after every submit
   useEffect(() => {
-    if (state.timestamp) window.turnstile?.reset();
+    if (state.timestamp && widgetIdRef.current) {
+      window.turnstile?.reset(widgetIdRef.current);
+    }
   }, [state.timestamp]);
+
+  // Only reach the server once the client-side check passes.
+  const onSubmit = handleSubmit(() => {
+    if (!formRef.current) return;
+    const formData = new FormData(formRef.current);
+    startTransition(() => formAction(formData));
+  });
 
   return (
     <div className="w-full max-w-2xl mx-auto">
@@ -70,13 +112,8 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
         <div className="relative z-10">
           <form
             ref={formRef}
-            action={formAction}
-            onSubmit={async (e) => {
-              const isValid = await trigger();
-              if (!isValid) {
-                e.preventDefault();
-              }
-            }}
+            onSubmit={onSubmit}
+            noValidate
             className="space-y-6">
             {/* Honeypot: hidden from people and screen readers, bots fill it */}
             <input
@@ -92,6 +129,7 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
               id="company"
               label="Company"
               placeholder="Ex. Acme Corp"
+              autoComplete="organization"
               icon={<Building className="size-5" />}
               register={register("company")}
               error={clientErrors.company || state.fieldErrors?.company}
@@ -103,6 +141,7 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
               label="Email"
               type="email"
               placeholder="Ex. contact@acme.com"
+              autoComplete="email"
               icon={<Mail className="size-5" />}
               register={register("email")}
               error={clientErrors.email || state.fieldErrors?.email}
@@ -114,6 +153,7 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
               label="Telephone"
               type="tel"
               placeholder="Ex. 099-000-0000"
+              autoComplete="tel"
               icon={<Phone className="size-5" />}
               register={register("tel")}
               error={clientErrors.tel || state.fieldErrors?.tel}
@@ -123,14 +163,11 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
             {turnstileSiteKey && (
               <>
                 <Script
-                  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+                  src={TURNSTILE_SRC}
                   strategy="lazyOnload"
+                  onReady={renderTurnstile}
                 />
-                <div
-                  className="cf-turnstile flex justify-center"
-                  data-sitekey={turnstileSiteKey}
-                  data-theme="dark"
-                />
+                <div ref={turnstileRef} className="flex justify-center" />
               </>
             )}
 
@@ -178,9 +215,14 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
             </div>
           </form>
 
+          <p role="status" className="sr-only">
+            {state.success ? "Your message was sent successfully." : ""}
+          </p>
+
           <AnimatePresence>
             {state.error && !isPending && (
               <motion.div
+                role="alert"
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}

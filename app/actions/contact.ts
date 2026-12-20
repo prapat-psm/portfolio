@@ -106,7 +106,7 @@ export async function submitContactForm(
       from: verifiedSender,
       to: data.email,
       subject: "Thank you for reaching out",
-      react: ResponseEmail(data),
+      react: ResponseEmail({ email: data.email }),
     });
 
     if (replyError) {

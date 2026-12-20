@@ -3,6 +3,9 @@ const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 /** Field name the Turnstile widget adds to the surrounding <form>. */
 export const TURNSTILE_FIELD = "cf-turnstile-response";
 
+/** Don't let a slow Cloudflare response hang the contact form. */
+export const TURNSTILE_TIMEOUT_MS = 5000;
+
 /**
  * Verifies a Cloudflare Turnstile token on the server.
  * Turnstile is optional: without TURNSTILE_SECRET_KEY every request passes.
@@ -10,6 +13,7 @@ export const TURNSTILE_FIELD = "cf-turnstile-response";
 export async function verifyTurnstile(
   token: FormDataEntryValue | null,
   ip?: string,
+  timeoutMs: number = TURNSTILE_TIMEOUT_MS,
 ): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) return true;
@@ -19,7 +23,11 @@ export async function verifyTurnstile(
   if (ip && ip !== "unknown") body.set("remoteip", ip);
 
   try {
-    const res = await fetch(VERIFY_URL, { method: "POST", body });
+    const res = await fetch(VERIFY_URL, {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
     const data = (await res.json()) as { success?: boolean };
     return data.success === true;
   } catch (err) {
