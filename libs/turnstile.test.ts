@@ -29,3 +29,14 @@ describe("verifyTurnstile", () => {
     expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 });
+
+describe("verifyTurnstile without a secret in production", () => {
+  it("still passes but logs an error so the missing key is visible", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    vi.stubEnv("NODE_ENV", "production");
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(await verifyTurnstile(null)).toBe(true);
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/TURNSTILE_SECRET_KEY/));
+  });
+});

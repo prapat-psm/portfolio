@@ -128,6 +128,29 @@ describe("Contact Form", () => {
     );
   });
 
+  it("clears the status while sending so a 2nd success is announced again", async () => {
+    let finish: (s: ContactFormState) => void = () => {};
+    submitContactForm
+      .mockResolvedValueOnce({ success: true, timestamp: 1 })
+      .mockReturnValueOnce(new Promise((r) => (finish = r)));
+    render(<Form />);
+
+    fillValid();
+    await submit();
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/sent/i));
+
+    fill("Company", "Globex");
+    fill("Email", "visitor@globex.com");
+    fill("Telephone", "0991111111");
+    await act(async () => {
+      fireEvent.submit(screen.getByLabelText("Company").closest("form")!);
+    });
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe(""));
+
+    await act(async () => finish({ success: true, timestamp: 2 }));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/sent/i));
+  });
+
   it("renders Turnstile explicitly so it works after client-side navigation", () => {
     const renderWidget = vi.fn(() => "widget-1");
     const remove = vi.fn();

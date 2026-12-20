@@ -219,7 +219,7 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
           </form>
 
           <p role="status" className="sr-only">
-            {state.success ? "Your message was sent successfully." : ""}
+            {state.success && !isPending ? "Your message was sent successfully." : ""}
           </p>
 
           <AnimatePresence>

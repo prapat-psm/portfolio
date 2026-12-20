@@ -16,7 +16,13 @@ export async function verifyTurnstile(
   timeoutMs: number = TURNSTILE_TIMEOUT_MS,
 ): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true;
+  if (!secret) {
+    // Still let the message through, but make the missing bot check visible in logs.
+    if (process.env.NODE_ENV === "production") {
+      console.error("TURNSTILE_SECRET_KEY is not set: contact form has no bot check");
+    }
+    return true;
+  }
   if (typeof token !== "string" || !token) return false;
 
   const body = new URLSearchParams({ secret, response: token });
