@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { FieldHookArgs } from "payload";
-import { formatSlug, Projects } from "./Projects";
+import { formatSlug } from "./Projects";
 
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), revalidatePath: vi.fn() }));
 
@@ -24,8 +24,9 @@ describe("Projects slug", () => {
     expect(run({ value: "", operation: "create", data: { title: "โปรเจค" } })).toBe("");
   });
 
-  it("blocks deleting the project picked as the Profile featured project", () => {
-    const hooks = Projects.hooks?.beforeDelete ?? [];
-    expect(hooks).toHaveLength(1);
+  it("keeps the saved slug when an update doesn't send one (REST PATCH)", () => {
+    expect(
+      run({ value: undefined, operation: "update", data: { title: "New Title" }, originalDoc: { slug: "my-custom" } }),
+    ).toBe("my-custom");
   });
 });

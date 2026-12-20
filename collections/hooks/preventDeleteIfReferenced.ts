@@ -26,6 +26,7 @@ export const preventDeleteIfReferenced =
         });
         if (totalDocs > 0) usedBy.push(`${totalDocs} ${ref.label}`);
       } else {
+        // depth 0 keeps the relation a bare ID; a higher depth would make it an object and never match.
         const global = await req.payload.findGlobal({ slug: ref.global, depth: 0, req });
         const value = (global as unknown as Record<string, unknown>)[ref.field];
         if (value != null && String(value) === String(id)) usedBy.push(ref.label);

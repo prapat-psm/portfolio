@@ -20,6 +20,11 @@ export const formatSlug: FieldHook = ({ operation, value, originalDoc, data }) =
     return format(value);
   }
 
+  // An update that doesn't send `slug` (e.g. a REST PATCH) keeps the saved one.
+  if (operation === "update" && value === undefined && originalDoc?.slug) {
+    return originalDoc.slug;
+  }
+
   if (operation === "create" || operation === "update") {
     const title = data?.title || originalDoc?.title;
 

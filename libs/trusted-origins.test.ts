@@ -1,7 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getTrustedOrigins } from "./trusted-origins";
 
 describe("getTrustedOrigins", () => {
+  // Don't let the shell's env change the result.
+  beforeEach(() => vi.stubEnv("CSRF_TRUSTED_ORIGINS", ""));
+
   it("trusts the site URL, every Vercel URL of this deploy and localhost", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://prapat-psm-portfolio.vercel.app/");
     vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "prapat-psm-portfolio.vercel.app");
@@ -53,6 +56,8 @@ describe("getTrustedOrigins", () => {
     vi.stubEnv("VERCEL_URL", "");
     vi.stubEnv("VERCEL_BRANCH_URL", "");
     vi.stubEnv("CSRF_TRUSTED_ORIGINS", "");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(getTrustedOrigins()).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("CSRF allowlist is off"));
   });
 });

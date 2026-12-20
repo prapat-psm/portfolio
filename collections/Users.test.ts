@@ -10,7 +10,7 @@ describe("Users collection", () => {
     const Users = await load();
     expect(Users.slug).toBe("users");
     expect(Users.fields).toEqual([]);
-    expect(Users.auth).toMatchObject({ maxLoginAttempts: 5, useSessions: true });
+    expect(Users.auth).toMatchObject({ tokenExpiration: 7200, maxLoginAttempts: 5, lockTime: 600000, useSessions: true });
   });
 
   it("sends the login cookie over HTTPS only in production", async () => {
