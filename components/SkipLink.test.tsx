@@ -11,6 +11,8 @@ describe("SkipLink", () => {
 
   it("is hidden until it gets keyboard focus", () => {
     const html = renderToStaticMarkup(<SkipLink />);
-    expect(html).toMatch(/class="[^"]*\bsr-only\b[^"]*\bfocus:not-sr-only\b/);
+    const classes = html.match(/class="([^"]*)"/)?.[1].split(" ") ?? [];
+    expect(classes).toContain("sr-only");
+    expect(classes).toContain("focus:not-sr-only");
   });
 });

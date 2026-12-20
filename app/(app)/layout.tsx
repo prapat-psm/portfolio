@@ -58,6 +58,7 @@ export default async function RootLayout({
             <SkipLink />
             <Preload />
             <Header />
+            {/* tabIndex -1: the skip link can move focus here; no ring on a whole-page box */}
             <main id={MAIN_ID} tabIndex={-1} className="flex-1 flex flex-col outline-none">{children}</main>
             <Footer />
             <FloatingButton />
