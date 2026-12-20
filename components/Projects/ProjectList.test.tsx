@@ -15,14 +15,14 @@ describe("ProjectList", () => {
     const html = renderToStaticMarkup(
       <ProjectList initialProjects={[project(1, ["frontend"]), project(2, ["frontend", "backend"])]} />,
     );
-    expect(html).toContain('role="radiogroup"');
+    expect(html).toContain(`aria-label="Filter projects by stack"`);
     expect(html).toContain("Full stack");
     expect(html).toContain("Backend / API");
   });
 
   it("hides filters when no project has layers", () => {
     const html = renderToStaticMarkup(<ProjectList initialProjects={[project(1, null)]} />);
-    expect(html).not.toContain('role="radiogroup"');
+    expect(html).not.toContain(`aria-label="Filter projects by stack"`);
   });
 
   it("shows layer tags on the card", () => {
