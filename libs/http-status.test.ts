@@ -27,4 +27,8 @@ describe("getStatusCopy", () => {
     expect(getStatusCopy(200)).toMatchObject({ status: 500, title: "Game over" });
     expect(getStatusCopy(Number.NaN)).toMatchObject({ status: 500, title: "Game over" });
   });
+
+  it("treats a non-integer code as a 500 instead of printing it", () => {
+    expect(getStatusCopy(404.5)).toMatchObject({ status: 500, title: "Game over" });
+  });
 });

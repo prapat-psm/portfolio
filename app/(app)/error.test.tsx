@@ -29,6 +29,14 @@ describe("app error page", () => {
     expect(screen.getByText(/abc123/)).toBeTruthy();
   });
 
+  it("prints the error id in a color that passes WCAG AA on the card", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = Object.assign(new Error("boom"), { digest: "abc123" });
+    render(<ErrorPage error={error} retry={() => {}} />);
+    // text-outline (#6d758c) is only 3.8:1 on the card; on-surface-variant is 7.6:1
+    expect(screen.getByText(/abc123/).className).toContain("text-on-surface-variant");
+  });
+
   it("shows the 500 status in the pixel status card", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const error = Object.assign(new Error("boom"), { digest: "abc123" });
