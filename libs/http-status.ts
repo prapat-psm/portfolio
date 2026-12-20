@@ -25,9 +25,10 @@ const isKnown = (status: number): status is HttpErrorStatus =>
 
 /**
  * Copy for an error status. Unknown 4xx codes reuse the 404 copy, unknown 5xx codes
- * the 500 copy; anything that is not an error status becomes a 500.
+ * the 500 copy; anything that is not an error status (or not an integer) becomes a 500.
  */
 export function getStatusCopy(status: number): StatusCopy {
+  if (!Number.isInteger(status)) return { status: 500, ...COPY[500] };
   if (isKnown(status)) return { status, ...COPY[status] };
   if (status >= 400 && status < 500) return { status, ...COPY[404] };
   if (status >= 500 && status < 600) return { status, ...COPY[500] };

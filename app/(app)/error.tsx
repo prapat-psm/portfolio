@@ -32,7 +32,7 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
               </Link>
             </>
           }>
-          {error.digest && <p className="text-xs text-outline font-mono">Error ID: {error.digest}</p>}
+          {error.digest && <p className="text-xs text-on-surface-variant font-mono">Error ID: {error.digest}</p>}
         </StatusCard>
       </div>
     </section>

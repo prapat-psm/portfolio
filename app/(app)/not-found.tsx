@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { NotFoundCard } from "@/components/NotFoundCard";
+
+// The layout's title template adds " | Prapat's Portfolio"
+export const metadata: Metadata = {
+  title: "404 - Page not found",
+};
 
 /** Shown when a page calls notFound(); keeps the site header and footer. */
 export default function NotFound() {
