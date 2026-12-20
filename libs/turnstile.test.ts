@@ -30,13 +30,19 @@ describe("verifyTurnstile", () => {
   });
 });
 
-describe("verifyTurnstile without a secret in production", () => {
-  it("still passes but logs an error so the missing key is visible", async () => {
+describe("verifyTurnstile without a secret", () => {
+  it("fails closed on the production deploy and logs why", async () => {
     vi.stubEnv("TURNSTILE_SECRET_KEY", "");
-    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", "production");
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    expect(await verifyTurnstile(null)).toBe(true);
+    expect(await verifyTurnstile("token")).toBe(false);
     expect(error).toHaveBeenCalledWith(expect.stringMatching(/TURNSTILE_SECRET_KEY/));
+  });
+
+  it("stays optional on previews and local dev", async () => {
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect(await verifyTurnstile(null)).toBe(true);
   });
 });

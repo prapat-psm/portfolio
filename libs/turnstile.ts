@@ -8,7 +8,8 @@ export const TURNSTILE_TIMEOUT_MS = 5000;
 
 /**
  * Verifies a Cloudflare Turnstile token on the server.
- * Turnstile is optional: without TURNSTILE_SECRET_KEY every request passes.
+ * Without TURNSTILE_SECRET_KEY: every request fails on the production deploy,
+ * and passes on previews and local dev.
  */
 export async function verifyTurnstile(
   token: FormDataEntryValue | null,
@@ -17,9 +18,11 @@ export async function verifyTurnstile(
 ): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) {
-    // Still let the message through, but make the missing bot check visible in logs.
-    if (process.env.NODE_ENV === "production") {
-      console.error("TURNSTILE_SECRET_KEY is not set: contact form has no bot check");
+    // Required on the production deploy: refuse sends rather than run with no
+    // bot check. Previews and local dev stay optional.
+    if (process.env.VERCEL_ENV === "production") {
+      console.error("TURNSTILE_SECRET_KEY is not set: contact form refuses sends");
+      return false;
     }
     return true;
   }
