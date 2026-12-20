@@ -22,15 +22,13 @@ const clearOpenParam = () => {
 
 interface ProjectListProps {
   initialProjects: Project[];
-  isHomePage?: boolean;
 }
 
-export const ProjectList = ({
-  initialProjects,
-  isHomePage = false,
-}: ProjectListProps) => {
-  // Use a smaller number initially for isHomePage to demonstrate load more
-  const initialShowCount = isHomePage ? 6 : 9;
+const PAGE_SIZE = 9;
+const LOAD_MORE_STEP = 3;
+
+export const ProjectList = ({ initialProjects }: ProjectListProps) => {
+  const initialShowCount = PAGE_SIZE;
   const [visible, setVisible] = useState(initialShowCount);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
@@ -54,7 +52,7 @@ export const ProjectList = ({
   };
 
   const handleLoadMore = () => {
-    setVisible((prev) => prev + 3);
+    setVisible((prev) => prev + LOAD_MORE_STEP);
   };
 
   return (

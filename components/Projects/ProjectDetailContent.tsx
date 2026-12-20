@@ -23,9 +23,7 @@ export default function ProjectDetailContent({
       ? project.featuredImage.alt || project.title
       : project.title;
 
-  const techStack = project.techStack
-    ? project.techStack.map((t) => (typeof t === "object" ? { ...t } : t))
-    : [];
+  const techStack = (project.techStack ?? []).filter((t) => typeof t === "object");
 
   return (
     <motion.div
@@ -50,9 +48,9 @@ export default function ProjectDetailContent({
       <div className="px-6 py-10 lg:p-10 flex flex-col gap-10">
         <header className="flex flex-col gap-6">
           <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6 lg:gap-10">
-            <h1 className="flex-1 text-5xl font-black uppercase tracking-tighter">
+            <h2 className="flex-1 text-5xl font-black uppercase tracking-tighter">
               {project.title}
-            </h1>
+            </h2>
 
             {project.links?.websiteUrl && (
               <div className="shrink-0 flex items-center justify-center gap-4">
@@ -68,27 +66,23 @@ export default function ProjectDetailContent({
             )}
           </div>
 
-          {techStack && (
-            <div className="flex flex-wrap gap-2">
-              {techStack?.map((t) => {
-                if (typeof t !== "object") return null;
-
-                return (
-                  <span key={t.id} className="px-3 py-1.5 pixel-tag">
-                    {t.name}
-                  </span>
-                );
-              })}
-            </div>
+          {techStack.length > 0 && (
+            <ul aria-label="Tech stack" className="flex flex-wrap gap-2">
+              {techStack.map((t) => (
+                <li key={t.id} className="px-3 py-1.5 pixel-tag">
+                  {t.name}
+                </li>
+              ))}
+            </ul>
           )}
         </header>
 
         <section className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6 lg:gap-10">
           <div className="flex flex-col gap-10">
             <article className="flex flex-col gap-6">
-              <h4 className="uppercase tracking-widest font-semibold text-primary-dim">
+              <h3 className="uppercase tracking-widest font-semibold text-primary-dim">
                 Description
-              </h4>
+              </h3>
               {project.shortDescription && (
                 <p className="text-md text-balance">
                   {project.shortDescription}
@@ -102,17 +96,17 @@ export default function ProjectDetailContent({
           <aside className="flex flex-col gap-6 h-fit sticky top-0 right-0">
             {project.role && (
               <div className="space-y-4">
-                <h4 className="uppercase tracking-widest font-semibold text-primary-dim">
+                <h3 className="uppercase tracking-widest font-semibold text-primary-dim">
                   Role / Focus
-                </h4>
+                </h3>
                 <p className="body-lg text-on-surface-variant">{project.role}</p>
               </div>
             )}
             {project.completionDate && (
               <div className="space-y-4">
-                <h4 className="uppercase tracking-widest font-semibold text-primary-dim">
+                <h3 className="uppercase tracking-widest font-semibold text-primary-dim">
                   Completion Date
-                </h4>
+                </h3>
                 <p className="body-lg text-on-surface-variant">
                   {new Date(project.completionDate).toLocaleDateString(
                     "en-US",

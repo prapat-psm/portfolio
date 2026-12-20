@@ -16,7 +16,10 @@ interface ProjectDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export const ProjectDialog = ({ project, onOpenChange }: ProjectDialogProps) => {
+export const ProjectDialog = ({
+  project,
+  onOpenChange,
+}: ProjectDialogProps) => {
   const isOpen = !!project;
 
   return (
@@ -24,18 +27,20 @@ export const ProjectDialog = ({ project, onOpenChange }: ProjectDialogProps) => 
       <AnimatePresence>
         {isOpen && (
           <Dialog.Portal forceMount>
-            <Dialog.Overlay className="fixed inset-0 backdrop-blur-md z-50 overflow-y-scroll">
-              <Dialog.Content className="fixed inset-0 z-50 flex items-center overflow-y-scroll justify-center p-4">
-                <Dialog.Title className="sr-only">{project?.title}</Dialog.Title>
-                <Dialog.Description className="sr-only">
-                  {project?.shortDescription || "Project details"}
-                </Dialog.Description>
+            <Dialog.Overlay className="fixed inset-0 backdrop-blur-md z-50" />
+            {/* Clicks pass through this wrapper to the overlay, so a backdrop click closes the dialog. */}
+            <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
+              <Dialog.Content asChild>
                 <motion.div
                   initial={{ scale: 0.95, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 0.95, opacity: 0 }}
                   transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                  className="pixel-card bg-surface-container-low relative mx-auto max-w-4xl w-full max-h-[90svh] overflow-hidden flex flex-col">
+                  className="pointer-events-auto pixel-card bg-surface-container-low relative mx-auto max-w-4xl w-full max-h-[90svh] overflow-hidden flex flex-col">
+                  <Dialog.Title className="sr-only">{project?.title}</Dialog.Title>
+                  <Dialog.Description className="sr-only">
+                    {project?.shortDescription || "Project details"}
+                  </Dialog.Description>
                   <Dialog.Close className="pixel-tag absolute top-5 right-5 z-50 bg-surface-bright/70 hover:bg-surface-bright transition-colors size-10 p-0 flex items-center justify-center text-on-background focus-visible:outline-4 focus-visible:outline-primary">
                     <Close className="size-5" aria-hidden />
                     <span className="sr-only">Close</span>
@@ -46,7 +51,7 @@ export const ProjectDialog = ({ project, onOpenChange }: ProjectDialogProps) => 
                   </div>
                 </motion.div>
               </Dialog.Content>
-            </Dialog.Overlay>
+            </div>
           </Dialog.Portal>
         )}
       </AnimatePresence>

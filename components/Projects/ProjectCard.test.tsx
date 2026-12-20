@@ -34,6 +34,16 @@ describe("ProjectCard", () => {
 
   it("shows a focus ring for keyboard users", () => {
     const html = renderToStaticMarkup(<ProjectCard project={project} index={0} />);
-    expect(html).toContain("focus-visible:outline");
+    expect(html).toContain(":focus-visible]:outline");
+  });
+
+  it("keeps block content out of the button (valid HTML, short accessible name)", () => {
+    const html = renderToStaticMarkup(
+      <ProjectCard project={{ ...project, layers: ["frontend"], shortDescription: "S" }} index={0} />,
+    );
+    expect(html.startsWith("<article")).toBe(true);
+    const button = html.match(/<button[^>]*>(.*?)<\/button>/)?.[1] ?? "";
+    expect(button).toBe("A");
+    expect(html).toMatch(/<h3[^>]*><button/);
   });
 });

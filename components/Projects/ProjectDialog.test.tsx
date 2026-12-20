@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { Project } from "@/payload-types";
 
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
@@ -33,5 +33,15 @@ describe("ProjectDialog", () => {
     expect(close.className).toContain("focus-visible:");
     expect(close.className).not.toContain("outline-hidden");
     expect(close.className).not.toContain("rounded-full");
+  });
+
+  it("closes when the backdrop is clicked", async () => {
+    const onOpenChange = vi.fn();
+    render(<ProjectDialog project={project} onOpenChange={onOpenChange} />);
+    await screen.findByRole("dialog");
+    const overlay = document.querySelector(".backdrop-blur-md") as HTMLElement;
+    fireEvent.pointerDown(overlay);
+    fireEvent.click(overlay);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
