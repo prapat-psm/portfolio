@@ -51,7 +51,7 @@ export const getProjects = async () => {
   }
 };
 
-export const getStacks = unstable_cache(
+const getCachedStacks = unstable_cache(
   async () => {
     const payload = await getPayload({ config });
     const { docs } = await payload.find({
@@ -65,6 +65,16 @@ export const getStacks = unstable_cache(
   ["stacks"],
   { tags: [CACHE_TAGS.stacks] },
 );
+
+/** All stacks, or [] if they can't be read: the page then shows its empty state instead of a 500. */
+export const getStacks = async () => {
+  try {
+    return await getCachedStacks();
+  } catch (err) {
+    console.error("Could not read stacks, showing the empty state:", err);
+    return [];
+  }
+};
 
 export const getWorkExperiences = unstable_cache(
   async () => {
