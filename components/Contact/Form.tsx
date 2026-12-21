@@ -12,6 +12,7 @@ import {
   contactSchema,
   HONEYPOT_FIELD,
   type ContactFormState,
+  type ContactFormInput,
   type ContactFormValues,
 } from "@/libs/schemas/contact";
 import { InputField } from "./InputField";
@@ -56,7 +57,7 @@ const Form = ({ turnstileSiteKey }: FormProps) => {
     handleSubmit,
     reset,
     formState: { errors: clientErrors },
-  } = useForm<ContactFormValues>({
+  } = useForm<ContactFormInput, unknown, ContactFormValues>({
     resolver: zodResolver(contactSchema),
     mode: "onSubmit",
   });

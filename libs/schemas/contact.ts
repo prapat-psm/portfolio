@@ -24,7 +24,10 @@ export const contactSchema = z.object({
     .pipe(z.string().regex(/^\+?\d{9,15}$/, "Invalid telephone number")),
 });
 
-export type ContactFormValues = z.infer<typeof contactSchema>;
+/** What the form holds (raw input). */
+export type ContactFormInput = z.input<typeof contactSchema>;
+/** What validation returns (normalized: lowercase email, digits-only tel). */
+export type ContactFormValues = z.output<typeof contactSchema>;
 
 /** Hidden input that humans never fill. Bots that fill every field get dropped. */
 export const HONEYPOT_FIELD = "website";
