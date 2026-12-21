@@ -13,3 +13,11 @@ describe("Media collection", () => {
     );
   });
 });
+
+describe("Media uploads", () => {
+  it("accepts only raster images that next/image can optimize", () => {
+    const upload = Media.upload as { mimeTypes?: string[] };
+    expect(upload.mimeTypes).toEqual(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]);
+    expect(upload.mimeTypes).not.toContain("image/svg+xml");
+  });
+});

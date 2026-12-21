@@ -26,6 +26,7 @@ export const preventDeleteIfReferenced =
         });
         if (totalDocs > 0) usedBy.push(`${totalDocs} ${ref.label}`);
       } else {
+        // depth 0 keeps the relation a bare ID; a higher depth would make it an object and never match.
         const global = await req.payload.findGlobal({ slug: ref.global, depth: 0, req });
         const value = (global as unknown as Record<string, unknown>)[ref.field];
         if (value != null && String(value) === String(id)) usedBy.push(ref.label);
@@ -33,6 +34,13 @@ export const preventDeleteIfReferenced =
     }
 
     if (usedBy.length > 0) {
-      throw new APIError(`Can't delete: still used by ${usedBy.join(", ")}. Remove it there first.`, 409, null, true);
+      // `data` must be set: without it, Payload's REST formatter falls back to
+      // "An unknown error occurred." in minified production builds.
+      throw new APIError(
+        `Can't delete: still used by ${usedBy.join(", ")}. Remove it there first.`,
+        409,
+        { usedBy },
+        true,
+      );
     }
   };

@@ -13,6 +13,8 @@ import { Media } from "@/collections/Media";
 import { Resumes } from "@/collections/Resumes";
 import { WorkExperiences } from "./collections/WorkExperiences";
 import { Profile } from "@/globals/Profile";
+import { Users } from "@/collections/Users";
+import { getTrustedOrigins } from "@/libs/trusted-origins";
 
 if (!process.env.PAYLOAD_SECRET) {
   throw new Error("PAYLOAD_SECRET is not set. Add it to your .env file.");
@@ -36,8 +38,12 @@ export default buildConfig({
   editor: lexicalEditor(),
 
   admin: {
+    user: Users.slug,
     importMap: {
       baseDir: path.resolve(dirname),
+    },
+    meta: {
+      titleSuffix: "- Prapat Admin",
     },
   },
   routes: {
@@ -45,8 +51,17 @@ export default buildConfig({
   },
 
   // Define and configure your collections in this array
-  collections: [Media, Resumes, Projects, Skills, Stacks, WorkExperiences],
+  collections: [Media, Resumes, Projects, Skills, Stacks, WorkExperiences, Users],
   globals: [Profile],
+
+  // Only these origins may use the admin login cookie (CSRF). See libs/trusted-origins.ts.
+  csrf: getTrustedOrigins(),
+
+  // The site and admin read data through the Local API and REST, never GraphQL.
+  // Turned off to shrink the public API. Set to false to bring /api/graphql back.
+  graphQL: { disable: true },
+
+  telemetry: false,
 
   // Your Payload secret - should be a complex and secure string, unguessable
   secret: process.env.PAYLOAD_SECRET,

@@ -6,6 +6,8 @@ import { preventDeleteIfReferenced } from './hooks/preventDeleteIfReferenced'
 export const Media: CollectionConfig = {
   slug: 'media',
   upload: {
+    // Covers render through next/image, which can't optimize SVG and shouldn't serve HTML/PDF.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'],
     // Payload serves files with max-age=0, so every image-optimizer miss re-downloads the
     // original from S3 through a function. Let the CDN keep them.
     modifyResponseHeaders: ({ headers }) => {
