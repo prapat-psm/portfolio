@@ -40,7 +40,9 @@ const HeroBackground = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.45 }}
           transition={{ duration: 1.2, ease: "easeOut" }}
-          className="absolute inset-0 pointer-events-none">
+          // Fade the dots out behind the hero text so it stays readable: below lg the text
+          // sits under the portrait, from lg it is the left column.
+          className="absolute inset-0 pointer-events-none [mask-image:linear-gradient(to_bottom,black_50vw,transparent_80vw)] lg:[mask-image:linear-gradient(to_left,black_40%,transparent_70%)]">
           <PixelField />
         </motion.div>
       )}
