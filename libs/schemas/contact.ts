@@ -7,11 +7,21 @@ export const contactSchema = z.object({
     .trim()
     .min(1, "Company name is required")
     .max(100, "Company name is too long"),
-  email: z.email("Invalid email address").max(254, "Email is too long"),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254, "Email is too long")
+    .pipe(z.email("Invalid email address")),
   tel: z
     .string()
     .trim()
-    .regex(/^[0-9+()\-\s]{6,20}$/, "Invalid telephone number"),
+    // Digits plus common separators, with an optional leading "+".
+    .regex(/^\+?[0-9()\-\s]+$/, "Invalid telephone number")
+    // Store only the digits (and "+"), e.g. "099-000-0000" -> "0990000000".
+    .transform((tel) => tel.replace(/[()\-\s]/g, ""))
+    // 9 digits (Thai landline) up to 15 (longest international number, E.164).
+    .pipe(z.string().regex(/^\+?\d{9,15}$/, "Invalid telephone number")),
 });
 
 export type ContactFormValues = z.infer<typeof contactSchema>;

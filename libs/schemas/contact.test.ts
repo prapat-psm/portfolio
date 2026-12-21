@@ -20,3 +20,40 @@ describe("contactSchema", () => {
     expect(result.success).toBe(false);
   });
 });
+
+describe("contactSchema email", () => {
+  it("trims and lowercases the email", () => {
+    const result = contactSchema.safeParse({ ...valid, email: "  Visitor@ACME.com " });
+    expect(result.success && result.data.email).toBe("visitor@acme.com");
+  });
+
+  it.each(["", "a@b", "a@@acme.com", "a b@acme.com", `${"x".repeat(250)}@acme.com`])(
+    "rejects %j",
+    (email) => {
+      expect(contactSchema.safeParse({ ...valid, email }).success).toBe(false);
+    },
+  );
+});
+
+describe("contactSchema telephone", () => {
+  it.each([
+    ["099-000-0000", "0990000000"],
+    ["02 123 4567", "021234567"],
+    ["+66 99 000 0000", "+66990000000"],
+    ["(02) 123-4567", "021234567"],
+  ])("accepts %j and stores the digits as %j", (tel, stored) => {
+    const result = contactSchema.safeParse({ ...valid, tel });
+    expect(result.success && result.data.tel).toBe(stored);
+  });
+
+  it.each([
+    "------------",
+    "+++++++",
+    "12345678",
+    "0990000000000000",
+    "099-000-000a",
+    "66+990000000",
+  ])("rejects %j", (tel) => {
+    expect(contactSchema.safeParse({ ...valid, tel }).success).toBe(false);
+  });
+});
